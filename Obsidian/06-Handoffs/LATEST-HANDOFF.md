@@ -13,3 +13,9 @@
 2. Connect everything (re-render spider, strand, wire in app, check on emulator).
 3. Then optimize: max detail, no quality loss, no jank (user: "so it doesn't call any setter"; likely means no lag/recompose per frame). TODO(measure).
 4. Still open from before: Settings placement (gear removed), Library chips/Recents confirm (image 7), Library top gap + mini-player overlap, Apple A-Z pass.
+
+## 2026-12-18 22:50 spider scroller shipped
+- Done: SpiderScroller.kt (new), LibraryHome.kt:1817 threshold >25, res/drawable-nodpi/spider_scroller.webp + web_strand.webp (replaced png), tools/spider/build_fur_spider{,_v2,_web}.py. Committed+pushed 1c9c322 to origin/main (rust-blender-mcp clone, logs, shots NOT committed).
+- Decisions: user rejected orb web behind spider (too big) and v2 cute spider ("do not overcute"); keeps v1 spider + strand tile. Spider rest 58dp below header pill (was hidden behind it). Hint bubble added so users know it's a scrollbar.
+- Verified on emulator: drag scroll, pill 13/32, hint bubble. Unverified: release spring, frame times.
+- Open: optimize, ask cut-off message, Settings, Library gap/overlap.

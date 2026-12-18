@@ -122,6 +122,7 @@ App name now Honmoon (mobile modules only); new oni icon (default only); Shazam 
 - Rust desktop v2 built, unverified, user says not working: PAUSED. Android app + emulator is the focus.
 
 ## 2026-12-18 spider scroller
-- Done (assets): fur spider v1 render, silk strand tile; Rust blender MCP running. Done (code, uncompiled): SpiderScroller.kt wired in Liked page.
-- In progress: spider v2 quality, build/verify on emulator, optimize. Speed 2x fix (AppSettings reset to 1x) built+installed, unverified by ear.
-- Not started: Settings placement, Library gap/overlap, spider on other long lists.
+- Done + emulator-verified (build7, pushed 1c9c322): original fur spider (tools/spider/spider_fur.png, user chose it over v2 "cuter") on strand thread tile; SpiderScroller.kt 64dp top-right under header pill (restTop 58dp), drag scrolls list, "n / total" pill, silk fibres+rungs splay on pull, spring damping 0.8, hint bubble "Pull the spider to scroll" 5s. Assets lossless webp.
+- Shown when list > 25 songs (LibraryHome.kt:1817, was PAGE_SIZE=50).
+- In progress: optimize (pull.value read in composition = recompose per frame), TODO(measure) frame times; spring-back after release not visually checked.
+- Not started: Settings placement, Library top gap + mini-player overlap, spider on other long lists, user msg cut off "add in the..." (ask).

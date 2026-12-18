@@ -69,3 +69,4 @@
 - adb install needs Windows path: 'C:/Users/.../app-release.apk' (not /c/...). Emulator avd name: kharcha36 (emulator.exe -avd kharcha36).
 - Liked list pages 50 rows; scroller must raise shownCount before scrollToItem (header = item 0).
 - sound_speed pref could persist 2x; now ignored at load (speed/pitch reset 1f each launch).
+- Spider hidden under header pill if restTop <~56dp (fixed: 58dp). Blender 2048 fur render ~9 min: run in background; guarded exec blocks `globals`. Orb web in same render is huge at 64dp: don't.
