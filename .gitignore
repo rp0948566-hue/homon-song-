@@ -1,0 +1,17 @@
+target/
+build/
+.gradle/
+node_modules/
+*.log
+*.class
+*.apk
+.idea/
+local.properties
+.env
+*.keystore
+*.jks
+ref/forma_repo/
+ref/frames/
+ref/blender/
+Obsidian/.obsidian/
+ref/

@@ -1,0 +1,66 @@
+# Gotchas
+- Build needs platform android-37; SDK had android-37.0 -> junction needed. JDK 21 via JAVA_HOME.
+- Full build (`assembleDebug`) ~7.5min; use `:app:assembleDebug` (~13s warm). APK: `app/build/outputs/apk/debug/app-x86_64-debug.apk`.
+- adb in Git Bash: set `MSYS_NO_PATHCONV=1` for /sdcard paths.
+- NEVER blind-tap the emulator: gear menu has Account > Sign in (opened Google sign-in once). Use `uiautomator dump` to find coords. Too many BACK presses exit the app.
+- Settings search box tap (335,515) then `input text`. Material look ON = no glass.
+- Glass over black page shows nothing; needs colourful backdrop.
+- adb not on PATH: use $LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe.
+- sfw/forma is a language, not Blender/3D. Blender 5.3 installed; drive headless via ref/blender/fur.py.
+- Search tab hosts Explore; ExploreBoard `inSearch` param replaced `header==null` check.
+- Render: render_all.sh runs blender in background (nohup); resumable; kill with taskkill //F //IM blender.exe + pkill -f render_all. fur.py args: -- mood out res. GPU not used (CPU only). Vertex group length/density are on particle_systems[0], not settings.
+- Release build on Windows: checkTdlibLibraries fails (TDLib script Linux-only). Use `-x checkTdlibLibraries`; lintVitalAnalyzeRelease crashes ("37.1") so also skip lint tasks. Result has no Telegram.
+- MiniPlayerBar inside new RefBottomBar column needs explicit height or it fills the screen.
+- Emulator debug build ~30fps; not a valid 120fps test.
+- Renders: render_all.sh is 12 frames (not 30); blender may respawn, kill with taskkill //F //IM blender.exe. Video of RGBA frames looked black: frames are opaque studio bg; cutout via saturation mask (scipy).
+- Colour-shift frames: don't scale blue channel (lighting-dominated) -> teal artefact.
+- Dead-code note: FlagsRow still defined in RefHome.kt, unused.
+
+- MoodPicks/moodSongs: liked songs random, not mood-matched (no mood tags).
+- Spotify likes sync is one-way; unlike on Spotify doesn't unlike here. Unmatched tracks dropped silently. Unofficial web-player API.
+- PlayerSheet: fullCard() scales player evenly under 56dp strip; dragProgress assumes top from 0 so drag tracking approximate.
+- Forced dark: Theme.kt isDark()=true; gradle must run from Opentune root; one gradle at a time.
+- Player stage overlay fixed 380dp at top=64dp: may cover title/controls on small screens (unverified). Home stage auto-advance resets on tap.
+- (2026-12-18) kotlin.math.min fails on Dp: use minOf. Live radio stations page unreachable after Radio tab replaced. cp of release APK blocked by deny rule: serve in place. segno SVG cropped in CSS: use PNG.
+
+- Podcasts pref persisted as true in old installs: default flip alone not enough; forced false at AppRoot.kt:172 + HomeScreen.kt:194.
+- Launch app: `adb shell am start -n com.opentune/.icon.Classic` (package com.opentune; monkey -p fails w/ debug suffix guess).
+- Rename left desktop/web/docs/.github + alt icon variants on old name/art.
+- Emulator nav taps: bottom nav x: Home 133, Recommended 403, Search 673, Library 943 at y~2290 (1080x2400); mini-player overlaps nav (known Home bug).
+- appledesign toggle = adb: am start -n com.opentune/.icon.Classic --es appledesign on|off (exported intent extra, cosmetic only).
+- Welcome re-run: Settings > About > Show the welcome again.
+
+- MotionScheme impl needs @OptIn(ExperimentalMaterial3ExpressiveApi::class) or build fails.
+- Bash: no pkill/sleep; grep over ~/.gradle times out, never do it.
+
+- Spatial audio = platform Virtualizer/BassBoost (not Atmos); emulator can't confirm. Glass over plain dark bg shows nothing real; Poster.kt appleGlassFace fakes it flat.
+- GPL3: do not remove LICENSE/attribution when renaming. Protocol ids (OpenTune pairing v1, headers) must not be renamed.
+- `if (false) item(...)` used to hide MoodPicks shelf in HomeScreen.kt (remove dead code later).
+
+- (2026-12-18) PlayerBackdrop early return for appleLook removed the full cover (Apple layout's picture) = "cover missing". Keep apple branch drawing cover. adb install needs relative path (not /c/...). PlayerMorph.coverAway can leave ArtworkPane alpha 0; ignored under appleLook.
+
+- adb BACK on Library exits app; tap coords = screenshot px * 2.7 (1080x2400 vs 400px thumb). Don't blind-tap: launcher/Photos opened once.
+- Home has no Settings entry now (circle removed); Settings via Library gear.
+
+- (2026-12-18) Feed shelves come from YouTube (feed.cards); filter by title only (HomeScreen NOSTALGIA). Interrupted gradle (tool "interrupt") leaves state unknown: rebuild before trusting. ResetAll uses clearApplicationUserData (kills app, wipes all data incl. sign-ins).
+
+- (2026-12-18) Stopping playback or closing the app within 30 s of a song start is logged as a skip (finishListen cannot tell stop from skip); feeds VibeBook and can retire a vibe after 3 early stops. Region filter is keyword-only (title+artist), misses unlabelled tracks. Gym "aggressive" = seed vibe only, no energy tag. Search-suggestion shelves not filtered.
+
+- (2026-12-18) Seed catalogue needs network on first run (Innertube.next x32); empty Home offline. Stop/close <30s logs a skip. Region filter is keyword-based (misses some). Emulator has old data: fresh-install test needs pm clear (wipes sign-ins, ask user). Only one gradle at a time.
+
+- (2026-12-18) Apple look default off: pm clear resets glass. Re-enable: am start -n com.opentune/.icon.Classic --es appledesign on. Rudra copy in Downloads survives clean only on Android 10+ (MediaStore); after fresh install with copy, autosave paused until Restore/Start fresh. `if (false && x != null)` breaks Kotlin smart-cast: delete the line instead.
+
+- (2026-12-18) After clean, app can't see its old Downloads Rudra file (MediaStore ownership lost): autosave writes "Honmoon-Rudra (N).json" copies; Restore needs SAF picker (pick the biggest/oldest). Old qr-share server may hold :8080 (two listeners); dual bind on Windows. New-release tiles may still show non-seed artists linked via seed radios.
+- gradle -x 'lintVital*' wildcard fails (use 3 exact lintVital* task names). Apple look default off: phone shows none of it until Settings toggle.
+
+- (2026-12-18) gh CLI at C:\Program Files\GitHub CLI\gh.exe (not on bash PATH). origin = third-party justshivv/Opentune: never push. ExploreScreen "More like" rows gated !inSearch and Tab.EXPLORE has no tab: unreachable. Apple default-on only on first run (liteChecked false).
+- Audio scatter/stop: removed Virtualizer/BassBoost; unverified. If returns, look at DSP (Space3D, PhoneEqualizer) and AudioTrack underrun.
+- Search tile tap: screenshot px*2.7 = tap px (emulator 1080 wide, shot scaled to 400).
+- gradle in bash must be run from Opentune dir via cd in same command; find on app/build blocked by deny rule when cwd wrong.
+
+- No Settings access in UI after pill removal (2026-12-18).
+- qr-share bakes LAN IP at start; Wi-Fi IP changes -> restart server (use port 8081 copy).
+- Recommended window trim shifts index; possible visual jump (unverified).
+
+- (2026-12-18 rust) cargo release build ~2 min: run in background. ANDROID_VR YT client may break anytime; no cipher/PoToken in Rust. egui has no rounded gradient: use ui.rs fan meshes. Rust port v1 look rejected by user; must match Android screenshots.
+- Desktop Rust v2: cargo release ~2min; PAUSED, user said not working.

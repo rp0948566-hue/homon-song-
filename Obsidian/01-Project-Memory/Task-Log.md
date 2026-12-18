@@ -1,0 +1,3 @@
+- 2026-12-18: menu sheet, glass slider, Atmos effect removed, Search tiles
+- 2026-12-18 eve: category art, endless seeded Recommended, top pill removed, QR 8081
+- 2026-12-18: Rust desktop port started (honmoon-desktop v1 rejected, v2 yt.rs+ui.rs written, main.rs pending).
