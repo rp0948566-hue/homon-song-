@@ -120,3 +120,8 @@ App name now Honmoon (mobile modules only); new oni icon (default only); Shazam 
 
 ## 2026-12-18 desktop paused
 - Rust desktop v2 built, unverified, user says not working: PAUSED. Android app + emulator is the focus.
+
+## 2026-12-18 spider scroller
+- Done (assets): fur spider v1 render, silk strand tile; Rust blender MCP running. Done (code, uncompiled): SpiderScroller.kt wired in Liked page.
+- In progress: spider v2 quality, build/verify on emulator, optimize. Speed 2x fix (AppSettings reset to 1x) built+installed, unverified by ear.
+- Not started: Settings placement, Library gap/overlap, spider on other long lists.

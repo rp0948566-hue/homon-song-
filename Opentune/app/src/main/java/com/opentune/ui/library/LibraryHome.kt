@@ -1813,6 +1813,15 @@ fun LikedScreen(contentPadding: PaddingValues, actions: SongActions, onBack: () 
                             }
                         }
                     }
+                    // Long libraries: hold the spider and pull it down to jump through the list.
+                    if (storeReady && !searching && shown.size > 25) {
+                        SpiderScroller(
+                            listState = listState,
+                            total = shown.size,
+                            headerRows = 1,
+                            ensureShown = { n -> shownCount = maxOf(shownCount, minOf(n + PAGE_SIZE, shown.size)) },
+                        )
+                    }
                 }
             } }
         }

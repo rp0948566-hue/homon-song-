@@ -64,3 +64,8 @@
 
 - (2026-12-18 rust) cargo release build ~2 min: run in background. ANDROID_VR YT client may break anytime; no cipher/PoToken in Rust. egui has no rounded gradient: use ui.rs fan meshes. Rust port v1 look rejected by user; must match Android screenshots.
 - Desktop Rust v2: cargo release ~2min; PAUSED, user said not working.
+
+- rust-blender-mcp: adb-style MSYS paths fail in some tools; pass Windows paths (C:/...). Blender launch is `rust-blender-mcp launch --blender ...`; `call` needs a running instance (check `instances`). Python via Exec is "guarded". Render op JSON: {"Render":{"action":"run","camera":"cam","engine":"CYCLES","samples":128,"resolution":[w,h],"output":"C:/...png","preview_size":0}}. Cycles 1024 fur render ~50s CPU.
+- adb install needs Windows path: 'C:/Users/.../app-release.apk' (not /c/...). Emulator avd name: kharcha36 (emulator.exe -avd kharcha36).
+- Liked list pages 50 rows; scroller must raise shownCount before scrollToItem (header = item 0).
+- sound_speed pref could persist 2x; now ignored at load (speed/pitch reset 1f each launch).
