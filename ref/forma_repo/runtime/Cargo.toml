@@ -1,0 +1,12 @@
+[package]
+name = "forma_runtime"
+version = "0.2.0"
+edition = "2021"
+description = "Runtime library for FORMA compiled binaries"
+
+[lib]
+name = "forma_runtime"
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+libc = "0.2"

@@ -1,0 +1,5 @@
+@pre(x > 0)
+f checked(x: Int) -> Int = x
+
+f main()
+    _ := checked(-1)

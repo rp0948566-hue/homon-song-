@@ -1,0 +1,5 @@
+- [NepTune glass project](neptune-glass-project.md) — Apple glass player on Opentune clone, state+traps
+- [NepTune mood screen](neptune-mood-screen.md) — mood UI + Blender fur creature state
+- [Honmoon Rust desktop](honmoon-rust-desktop.md) — egui port state, run script, v2 pending
+- [Spider scroller](spider-scroller-rust-blender.md) — fur spider + silk via rust-blender-mcp, scroller state
+- [GitHub push](github-push.md) — repo URL, nested .git trap, ignores

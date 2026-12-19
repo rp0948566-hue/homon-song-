@@ -1,0 +1,33 @@
+# Build artifacts
+**/target/
+*.o
+*.so
+*.dylib
+*.a
+*.rlib
+
+# Rust development
+Cargo.lock
+**/*.rs.bk
+*.pdb
+
+# Claude Code
+.claude/
+
+# OS files
+.DS_Store
+Thumbs.db
+*.db
+
+# Editor / IDE files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.iml
+.fleet/
+.obsidian/
+
+# FORMA project artifacts
+*.forma.out
