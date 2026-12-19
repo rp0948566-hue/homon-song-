@@ -77,6 +77,27 @@ fun LoginScreen(onDone: () -> Unit) {
         if (page != null && !left.get() && page.canGoBack()) page.goBack() else leave()
     }
 
+    // The Google accounts already on this phone: a web view can't list them (and starts with no
+    // cookies), so the system's own chooser names one and Google's page opens with it filled in.
+    // Skipped or cancelled, the plain sign-in page opens.
+    var picked by remember { mutableStateOf(false) }
+    var hint by remember { mutableStateOf("") }
+    val chooser = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { r ->
+        hint = r.data?.getStringExtra(android.accounts.AccountManager.KEY_ACCOUNT_NAME).orEmpty()
+        picked = true
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        runCatching {
+            chooser.launch(
+                android.accounts.AccountManager.newChooseAccountIntent(
+                    null, null, arrayOf("com.google"), null, null, null, null,
+                ),
+            )
+        }.onFailure { picked = true }
+    }
+
     SignInPage(
         service = "YouTube Music",
         brand = YouTubeMusicRed,
@@ -92,7 +113,7 @@ fun LoginScreen(onDone: () -> Unit) {
                     "Play Store, or sign in on your phone and use Link a device to sign this one in."
         } else null,
     ) { webModifier ->
-        AndroidView(
+        if (!picked) { androidx.compose.foundation.layout.Box(webModifier) } else AndroidView(
             modifier = webModifier,
             factory = { context ->
                 val view = runCatching {
@@ -165,7 +186,7 @@ fun LoginScreen(onDone: () -> Unit) {
                     com.opentune.ui.spotify.SpotifyConnection.keepingSpotify { done ->
                         CookieManager.getInstance().removeAllCookies { removed ->
                             done.onReceiveValue(removed)
-                            main.post { if (!gone.get()) loadUrl(SIGN_IN_URL) }
+                            main.post { if (!gone.get()) loadUrl(if (hint.isBlank()) SIGN_IN_URL else SIGN_IN_URL + "&Email=" + android.net.Uri.encode(hint)) }
                         }
                     }
                 }

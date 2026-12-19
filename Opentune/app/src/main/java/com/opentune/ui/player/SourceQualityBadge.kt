@@ -153,7 +153,8 @@ private fun QualityBadge(mediaId: String, format: AudioFormatInfo?, onClick: () 
     val reported by NerdStats.playbackSource.collectAsState()
     val upgrading by NerdStats.upgrading.collectAsState()
     val source = reported?.takeIf { it.mediaId == mediaId }
-    val label = qualityStatusLabel(source, if (source != null) format else null, upgrading == mediaId)
+    val atmos = com.opentune.data.settings.AppSettings.playback.collectAsState().value.atmos
+    val label = qualityStatusLabel(source, if (source != null) format else null, upgrading == mediaId, atmos)
     val colors = MaterialTheme.colorScheme
     val ui by com.opentune.data.settings.AppSettings.ui.collectAsState()
     // A thin light line runs across the label, but only for lossless, Hi-Res
@@ -231,7 +232,13 @@ private fun UpgradingLabel() {
         maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
-internal fun qualityStatusLabel(source: NerdStats.Source?, format: AudioFormatInfo?, upgrading: Boolean): String {
+internal fun qualityStatusLabel(source: NerdStats.Source?, format: AudioFormatInfo?, upgrading: Boolean, atmos: Boolean = false): String {
+    val base = baseQualityLabel(source, format, upgrading)
+    // The listening mode is on: say so, unless the stream is already Dolby Atmos itself.
+    return if (atmos && source != null && !base.contains("Atmos")) "$base · Dolby Atmos on" else base
+}
+
+private fun baseQualityLabel(source: NerdStats.Source?, format: AudioFormatInfo?, upgrading: Boolean): String {
     if (source == null || source.provider.startsWith("Checking highest")) return if (upgrading) "Upgrading quality" else "Preparing audio"
     // Dolby: its name, and the channels it carries ("Dolby Atmos · 7.1").
     com.opentune.playback.dolbyName(format)?.let { dolby ->

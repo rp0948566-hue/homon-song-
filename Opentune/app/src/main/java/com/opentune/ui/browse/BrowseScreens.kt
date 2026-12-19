@@ -27,6 +27,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import com.opentune.ui.library.AutoSpider
+import com.opentune.ui.library.SpiderScroller
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -942,14 +944,25 @@ internal fun ListPageList(
     searching: Boolean = false,
     headerKey: String = "header",
     header: (@Composable () -> Unit)?,
+    // The spider: auto-counts the rows, or takes the real total of a paged list (and how to load up to a row).
+    spider: Boolean = true,
+    spiderTotal: Int = -1,
+    spiderEnsure: (Int) -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
     if (com.opentune.ui.currentPageSpread() != com.opentune.ui.PageSpread.SIDE_BY_SIDE) {
         // As wide as the window on a wide one, its rows padded back into the page, so the
         // hero's cover can run on under the rail without the list clipping it.
-        LazyColumn(state = state, overscrollEffect = band, contentPadding = com.opentune.ui.rememberBleedPadding(contentPadding), modifier = modifier.pageBleed()) {
-            if (header != null && !searching) item(key = headerKey) { header() }
-            content()
+        val headerRows = if (header != null && !searching) 1 else 0
+        Box(Modifier.fillMaxSize()) {
+            LazyColumn(state = state, overscrollEffect = band, contentPadding = com.opentune.ui.rememberBleedPadding(contentPadding), modifier = modifier.pageBleed()) {
+                if (headerRows == 1) item(key = headerKey) { header!!() }
+                content()
+            }
+            if (spider && !searching) {
+                if (spiderTotal < 0) AutoSpider(state, headerRows)
+                else if (spiderTotal > 25) SpiderScroller(state, spiderTotal, headerRows, spiderEnsure)
+            }
         }
         return
     }
@@ -1532,6 +1545,8 @@ fun CollectionScreen(
                             state = listState,
                             band = band,
                             contentPadding = if (searching) PaddingValues(bottom = 16.dp) else PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+                            spiderTotal = shown.size,
+                            spiderEnsure = { n -> shownCount = maxOf(shownCount, minOf(n + COLLECTION_PAGE_SIZE, shown.size)) },
                             modifier = Modifier.fillMaxSize().playlistSearchResults(search),
                             searching = searching,
                             header = {

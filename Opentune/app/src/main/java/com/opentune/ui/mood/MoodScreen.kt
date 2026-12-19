@@ -48,6 +48,7 @@ import kotlin.random.Random
 /** The mood the user last set, kept across launches; Home and the mood page share it. */
 internal object MoodState {
     var value by mutableFloatStateOf(.5f); private set
+    var gym by androidx.compose.runtime.mutableStateOf(false)
     private var loaded = false
     fun load(ctx: android.content.Context) {
         if (!loaded) { value = ctx.getSharedPreferences("mood", 0).getFloat("v", .5f); loaded = true }
@@ -208,8 +209,9 @@ internal suspend fun moodSongs(q: String): List<com.opentune.data.model.Song> {
     val curated = if (q.startsWith("gym")) com.opentune.data.reco.SeedCatalogue.pick(12, (Math.random() * 1000).toInt(), emptySet()) else emptyList()
     return (curated + found).distinctBy { it.videoId }
         .filterNot { com.opentune.data.library.LibraryStore.isDisliked(it.videoId) || com.opentune.data.reco.VibeBook.blocked(it) }
-        .sortedBy {
-            Math.random() - .15 * (plays[it.artist] ?: 0).let { n -> if (n >= 3) minOf(n, 8) else 0 } -
-                (if (com.opentune.data.reco.VibeBook.fits(it)) 2.0 else 0.0)
-        }
+        // One random key per song, computed once: a selector that re-rolls each compare breaks the sort contract and crashes.
+        .map { it to Math.random() - .15 * (plays[it.artist] ?: 0).let { n -> if (n >= 3) minOf(n, 8) else 0 } -
+            (if (com.opentune.data.reco.VibeBook.fits(it)) 2.0 else 0.0) }
+        .sortedBy { it.second }
+        .map { it.first }
 }

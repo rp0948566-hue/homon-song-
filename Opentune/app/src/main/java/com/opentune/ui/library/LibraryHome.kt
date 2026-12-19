@@ -498,117 +498,76 @@ fun LibraryScreen(contentPadding: PaddingValues, actions: SongActions, nav: Libr
         bottom = contentPadding.calculateBottomPadding(),
     )
 
+    var libOrder by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(PlaylistOrder.PLAYED) }
+    var libSorting by remember { mutableStateOf(false) }
+    var libGrid by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // Spotify's Your Library: pinned first, then the rest in the picked order.
+    val libRows = remember(shownRows, libOrder, libraryUi.pinnedPlaylists) {
+        val pinned = shownRows.filter { it.pin in libraryUi.pinnedPlaylists }
+        pinned + libOrder.sort(shownRows.filter { it !in pinned })
+    }
     val libraryFace: @Composable () -> Unit = { LazyColumn(state = libraryListState, contentPadding = facePadding, modifier = Modifier.fillMaxSize()) {
-        item {
-            val likedCovers = remember(liked) { liked.take(3).mapNotNull { it.thumbnailUrl?.takeIf(String::isNotBlank) } }
-            val downloadCovers = remember(finished) { finished.sortedByDescending { it.addedAt }.take(3).mapNotNull { it.song.thumbnailUrl?.takeIf(String::isNotBlank) } }
-            val others = emptyList<LibraryShortcut>()
-            LibraryShortcuts(
-                liked = LibraryShortcut(ImageVector.vectorResource(AppIcons.Favorite), "Liked Music", if (liked.isEmpty()) "Songs you like" else songCount(liked.size), nav.liked),
-                likedCovers = likedCovers,
-                downloads = LibraryShortcut(ImageVector.vectorResource(AppIcons.Download), "Downloads", if (doneCount == 0) "Offline songs" else songCount(doneCount), nav.downloads),
-                downloadCovers = downloadCovers,
-                others = others,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-        }
-        if (recentSongs.isNotEmpty()) {
-            item(key = "recent-head") {
-                SectionHeader("Recently played", action = {
-                    TextButton(onClick = nav.history) { Text("Show all", style = MaterialTheme.typography.labelLarge) }
-                })
-            }
-            item(key = "recent-row") {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                ) {
-                    itemsIndexed(recentSongs, key = { _, song -> song.videoId }) { _, song ->
-                        RecentTile(song, Modifier.width(TILE_WIDTH).animateItem(), current = song.videoId == actions.currentVideoId, playing = actions.isPlaying) {
-                            // Its radio after it, not the songs that happened to be played around it.
-                            actions.playSong(song, "Recently played")
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            SectionHeader("Playlists", action = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (signedIn) {
-                        IconButton(onClick = { pulled = false; refresh() }, enabled = !refreshing) {
-                            if (refreshing) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                            else Icon(ImageVector.vectorResource(AppIcons.Refresh), "Refresh YouTube Music playlists", Modifier.size(20.dp))
-                        }
-                    }
-                    // One tap: every connected source (Spotify playlists + Liked, YouTube Music) is read at once; nothing connected opens the sign-in.
-                    TextButton(onClick = {
-                        if (!spotifyOn && !signedIn) context.startActivity(android.content.Intent(context, com.opentune.ui.spotify.SpotifyConnectActivity::class.java)) else {
-                            if (spotifyOn) com.opentune.ui.spotify.SpotifyConnection.checkPlaylists(withMixes = true)
-                            if (signedIn) YtmSync.check(force = true)
-                        }
-                    }) { Text("Import all", style = MaterialTheme.typography.labelLarge) }
-                    TextButton(onClick = showAllPlaylists) { Text(if (libraryUi.playlistList) "View all" else "Show all", style = MaterialTheme.typography.labelLarge) }
-                }
-            })
-        }
-        item(key = "playlists-sources") {
-            Column {
-                ActionLine(null, "Spotify", if (spotifyOn) "Import all playlists and Liked Songs" else "Connect and import everything", onClick = {
-                    if (spotifyOn) com.opentune.ui.spotify.SpotifyConnection.checkPlaylists(withMixes = true)
-                    else context.startActivity(android.content.Intent(context, com.opentune.ui.spotify.SpotifyConnectActivity::class.java))
-                }, picture = {
-                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.opentune.R.drawable.ic_spotify), null, Modifier.size(30.dp))
-                })
-                ActionLine(null, "YouTube Music", if (signedIn) "Import all playlists" else "Sign in and import everything", onClick = {
-                    if (signedIn) YtmSync.check(force = true) else nav.settings()
-                }, picture = {
-                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.opentune.R.drawable.ic_youtube_music), null, Modifier.size(30.dp))
-                })
-                RudraRow()
-                ResetAllRow()
-            }
-        }
-        if (libraryUi.playlistList) {
-            // The list, as Library had it before the tiles: the pinned ones and each
-            // source's own, five of each until "Show more".
-            playlistGroups(shownRows, libraryUi.pinnedPlaylists).forEach { (group, inGroup) ->
-                item(key = "group:$group") { GroupLabel(group) }
-                val open = group == PINNED || openGroups[group] == true
-                val visible = if (open) inGroup else inGroup.take(LIST_FOLD)
-                items(visible, key = { "$group:${it.key}" }) { row -> PlaylistLine(row, Modifier.animateItem()) }
-                if (group != PINNED && inGroup.size > LIST_FOLD) item(key = "fold:$group") {
-                    TextButton(onClick = { openGroups[group] = !open }, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (open) "Show less" else com.opentune.i18n.Tr.f("Show more ({0})", inGroup.size - LIST_FOLD))
-                    }
-                }
-            }
-        } else item(key = "playlist-tiles") {
+        item(key = "lib-chips") {
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             ) {
-                itemsIndexed(top, key = { _, it -> it.key }) { _, row -> PlaylistTile(row, Modifier.width(TILE_WIDTH).animateItem()) }
+                listOf("Playlists" to 1, "Artists" to 2, "Smart playlists" to 3, "Spotify" to 4).forEach { (label, face) ->
+                    item { androidx.compose.material3.FilterChip(selected = false, onClick = { scope.launch { pagerState.animateScrollToPage(face) } }, label = { Text(label) }) }
+                }
             }
         }
-        item(key = "smart-playlists") { SmartPlaylistsRow(nav.smart, nav.newSmart, TILE_WIDTH) }
-        if (followedArtists.isNotEmpty()) {
-            item(key = "artists-head") {
-                SectionHeader("Artists", action = {
-                    TextButton(onClick = showAllArtists) { Text("Show all", style = MaterialTheme.typography.labelLarge) }
-                })
-            }
-            item(key = "artists-row") {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                ) {
-                    items(followedArtists, key = { it.browseId }) { artist ->
-                        ArtistTile(artist, Modifier.width(ARTIST_TILE_WIDTH).animateItem()) { nav.browse(artist.browseId) }
+        item(key = "lib-sortrow") {
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    Row(
+                        Modifier.clip(AppShapes.medium).clickable { libSorting = true }.padding(vertical = 8.dp, horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(ImageVector.vectorResource(AppIcons.Sort), null, Modifier.size(18.dp))
+                        Text(libOrder.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     }
+                    androidx.compose.material3.DropdownMenu(libSorting, { libSorting = false }, shape = AppShapes.large) {
+                        PlaylistOrder.entries.forEach { o ->
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(o.label, fontWeight = if (o == libOrder) FontWeight.SemiBold else null) },
+                                trailingIcon = if (o == libOrder) ({ Icon(ImageVector.vectorResource(AppIcons.Check), null) }) else null,
+                                onClick = { libOrder = o; libSorting = false },
+                            )
+                        }
+                    }
+                }
+                IconButton(onClick = { libGrid = !libGrid }) {
+                    Icon(ImageVector.vectorResource(if (libGrid) AppIcons.ViewList else AppIcons.GridView), if (libGrid) "Show as list" else "Show as grid")
+                }
+            }
+        }
+        if (!libGrid) {
+            item(key = "lib-liked") {
+                ActionLine(ImageVector.vectorResource(AppIcons.Favorite), "Liked Music", if (liked.isEmpty()) "Playlist" else "Playlist · " + songCount(liked.size), pinned = true, onClick = nav.liked)
+            }
+            item(key = "lib-downloads") {
+                ActionLine(ImageVector.vectorResource(AppIcons.Download), "Downloads", if (doneCount == 0) "Offline songs" else songCount(doneCount), onClick = nav.downloads)
+            }
+            items(libRows, key = { "lib:" + it.key }) { row -> PlaylistLine(row, Modifier.animateItem(), pinned = row.pin in libraryUi.pinnedPlaylists) }
+            items(followedArtists, key = { "lib-artist:" + it.browseId }) { artist ->
+                PlaylistRow(artist.thumbnailUrl.artworkAt(CARD_ART_PX), artist.name, "Artist", { nav.browse(artist.browseId) }, Modifier.animateItem())
+            }
+        } else {
+            val cells = buildList<@Composable (Modifier) -> Unit> {
+                add { m -> LikedTile(liked.size, nav.liked, m) }
+                add { m -> ActionTile("Downloads", if (doneCount == 0) "Offline songs" else songCount(doneCount), nav.downloads, m) {
+                    Icon(ImageVector.vectorResource(AppIcons.Download), null, Modifier.size(56.dp))
+                } }
+                libRows.forEach { row -> add { m -> PlaylistTile(row, m) } }
+                followedArtists.forEach { artist -> add { m -> ArtistTile(artist, m) { nav.browse(artist.browseId) } } }
+            }
+            val chunks = cells.chunked(3)
+            items(chunks.size, key = { "lib-grid:$it" }) { r ->
+                Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+                    chunks[r].forEach { cell -> cell(Modifier.weight(1f)) }
+                    repeat(3 - chunks[r].size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -750,11 +709,11 @@ fun LibraryScreen(contentPadding: PaddingValues, actions: SongActions, nav: Libr
                 beyondViewportPageCount = 1,
             ) { face ->
                 when (face) {
-                    0 -> libraryFace()
-                    1 -> playlistsFace()
-                    2 -> artistsFace()
-                    3 -> smartFace()
-                    else -> spotifyFace()
+                    0 -> Box(Modifier.fillMaxSize()) { libraryFace(); AutoSpider(libraryListState) }
+                    1 -> Box(Modifier.fillMaxSize()) { playlistsFace(); AutoSpider(playlistsListState) }
+                    2 -> Box(Modifier.fillMaxSize()) { artistsFace(); AutoSpider(artistsListState) }
+                    3 -> Box(Modifier.fillMaxSize()) { smartFace(); AutoSpider(smartListState) }
+                    else -> Box(Modifier.fillMaxSize()) { spotifyFace(); AutoSpider(spotifyListState) }
                 }
             }
             // The header floats over the faces, transparent: their content scrolls under its glass.
@@ -1094,6 +1053,7 @@ private fun PlaylistRow(
     /** Where the playlist comes from, as a small tag before [subtitle]. */
     from: String? = null,
     onLongClick: (() -> Unit)? = null,
+    pinned: Boolean = false,
 ) {
     Row(
         modifier.fillMaxWidth().then(Modifier.menuClickable(onClick = onClick, onLongClick = onLongClick)).padding(horizontal = 16.dp, vertical = 6.dp),
@@ -1115,17 +1075,19 @@ private fun PlaylistRow(
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+        if (pinned) Icon(ImageVector.vectorResource(AppIcons.PushPin), "Pinned", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
     }
 }
 
 /** A playlist as a line of the list: cover, name, where it's from; held down, it can be pinned. */
 @Composable
-private fun PlaylistLine(row: LibraryPlaylistRow, modifier: Modifier = Modifier) {
+private fun PlaylistLine(row: LibraryPlaylistRow, modifier: Modifier = Modifier, pinned: Boolean = false) {
     PinnableRow(row.pin, modifier) { onLongClick ->
         PlaylistRow(
             row.url, row.title, row.subtitle, row.onClick,
             from = row.source.takeIf { it == "Spotify" },
             onLongClick = onLongClick,
+            pinned = pinned,
             cover = if (row.local != null && row.url == null) ({
                 com.opentune.ui.components.PlaylistCover(row.local.name, row.local.songs.map { it.thumbnailUrl }, Modifier.size(56.dp))
             }) else null,
@@ -1135,8 +1097,8 @@ private fun PlaylistLine(row: LibraryPlaylistRow, modifier: Modifier = Modifier)
 
 /** A line of the list that does something rather than open a playlist: an icon in a square, a name and a line under it. */
 @Composable
-private fun ActionLine(icon: ImageVector?, title: String, subtitle: String, picture: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
-    PlaylistRow(null, title, subtitle, onClick, cover = {
+private fun ActionLine(icon: ImageVector?, title: String, subtitle: String, picture: (@Composable () -> Unit)? = null, pinned: Boolean = false, onClick: () -> Unit) {
+    PlaylistRow(null, title, subtitle, onClick, pinned = pinned, cover = {
         Box(Modifier.size(56.dp).clip(AppShapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHigh), Alignment.Center) {
             if (picture != null) picture() else if (icon != null) Icon(icon, null, Modifier.size(26.dp))
         }
@@ -1761,6 +1723,7 @@ fun LikedScreen(contentPadding: PaddingValues, actions: SongActions, onBack: () 
                         contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                         modifier = Modifier.fillMaxSize().playlistSearchResults(search),
                         searching = searching,
+                        spider = false, // Liked hangs its own spider (below), paged with the list
                         headerKey = "liked-hero",
                         header = if (!storeReady) ({ LikedSkeleton(band, listState) }) else ({
                             LikedHero(
@@ -2256,6 +2219,8 @@ fun LocalPlaylistScreen(id: String, contentPadding: PaddingValues, actions: Song
                         contentPadding = if (searching) PaddingValues(bottom = 16.dp) else PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                         modifier = Modifier.fillMaxSize().playlistSearchResults(search),
                         searching = searching,
+                        spiderTotal = shown.size,
+                        spiderEnsure = { n -> shownCount = maxOf(shownCount, minOf(n + PAGE_SIZE, shown.size)) },
                         header = {
                             PlaylistHero(
                                 name = playlist.name,

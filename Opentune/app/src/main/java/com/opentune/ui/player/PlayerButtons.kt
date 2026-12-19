@@ -166,11 +166,11 @@ fun PlayerControls(
     }
 }
 
-/** Apple look: bare white glyphs, no circle behind them, as Apple Music; other looks pass through. */
+/** Apple look: each transport glyph on its own round glass button; other looks pass through. */
 @Composable
 private fun AppleRing(content: @Composable () -> Unit) {
     if (!com.opentune.ui.theme.appleLook()) { content(); return }
-    Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) { content() }
+    Box(Modifier.size(72.dp).then(Modifier.appleGlassFace(androidx.compose.foundation.shape.CircleShape)), contentAlignment = Alignment.Center) { content() }
 }
 
 /** How far a press has gone, 0 to 1, springing in under the finger and easing back out. */

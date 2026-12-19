@@ -325,6 +325,7 @@ fun LocalMusicScreen(contentPadding: PaddingValues, actions: SongActions, onBack
                             }
                         }
                     }
+                    AutoSpider(listState, headerRows = 1)
                 }
             }
         }

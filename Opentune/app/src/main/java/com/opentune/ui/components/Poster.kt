@@ -1,5 +1,6 @@
 package com.opentune.ui.components
 
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.shape.CircleShape
 
 import androidx.compose.foundation.background
@@ -112,21 +113,21 @@ internal val POSTER_ROUND = 52.dp
 internal val POSTER_SMOKE = Color(0xFF2A2D32)
 
 /** Liquid-glass look drawn flat, for a page with nothing behind to blur: a milky top-lit fill, a bright specular rim at the top-left and a faint one at the bottom-right. */
-internal fun Modifier.appleGlassFace(shape: androidx.compose.ui.graphics.Shape): Modifier =
-    this.clip(shape)
-        .background(
-            androidx.compose.ui.graphics.Brush.verticalGradient(
-                listOf(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.26f), androidx.compose.ui.graphics.Color.White.copy(alpha = 0.07f)),
-            ),
-        )
+internal fun Modifier.appleGlassFace(shape: androidx.compose.ui.graphics.Shape): Modifier {
+    val white = androidx.compose.ui.graphics.Color.White
+    return this.clip(shape)
+        // The body: a milky film, brighter at the top where the light falls.
+        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(white.copy(alpha = 0.24f), white.copy(alpha = 0.06f), white.copy(alpha = 0.12f))))
+        .drawWithContent {
+            // Specular sheen across the upper half, and a soft glow where the lower edge catches light.
+            drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(white.copy(alpha = 0.20f), androidx.compose.ui.graphics.Color.Transparent), endY = size.height * 0.5f))
+            drawRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(white.copy(alpha = 0.14f), androidx.compose.ui.graphics.Color.Transparent), center = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 1.05f), radius = size.width * 0.6f))
+            drawContent()
+        }
+        // The rim: bright at the top-left, faint at the bottom-right, like a bevelled edge.
         .border(
             1.2.dp,
-            androidx.compose.ui.graphics.Brush.linearGradient(
-                listOf(
-                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f),
-                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.06f),
-                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.3f),
-                ),
-            ),
+            androidx.compose.ui.graphics.Brush.linearGradient(listOf(white.copy(alpha = 0.75f), white.copy(alpha = 0.06f), white.copy(alpha = 0.34f))),
             shape,
         )
+}

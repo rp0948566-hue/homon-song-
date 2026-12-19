@@ -456,6 +456,7 @@ internal fun SmartPlaylistPage(
                         }
                     }
                 }
+                AutoSpider(listState, headerRows = 1)
             }
         } }
     }

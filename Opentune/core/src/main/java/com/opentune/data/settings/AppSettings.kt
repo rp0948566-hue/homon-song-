@@ -460,6 +460,8 @@ data class PlaybackSettings(
     val skipSilence: Boolean = false,
     /** Mid/side stereo widening. */
     val spatialAudio: Boolean = false,
+    /** The Atmos listening mode (see AtmosStage): off by default, switched from the player. */
+    val atmos: Boolean = false,
     /** The "Clarity" tone curve in the app's DSP. */
     val clarity: Boolean = false,
     /**

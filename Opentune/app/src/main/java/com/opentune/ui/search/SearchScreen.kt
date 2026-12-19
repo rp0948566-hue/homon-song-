@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.height
@@ -57,6 +58,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.Modifier
 import com.opentune.ui.components.menuAnchor
 import androidx.compose.foundation.combinedClickable
@@ -118,15 +120,13 @@ private fun rememberSearchListState(): androidx.compose.foundation.lazy.LazyList
 
 @Composable
 fun SearchScreen(
-    contentPadding: PaddingValues,
+    contentPaddingIn: PaddingValues,
     currentVideoId: String?,
     isPlaying: Boolean,
     onPlay: (Song) -> Unit,
     onPlayNext: (Song) -> Unit,
     onAddToQueue: (Song) -> Unit,
     onBrowse: (BrowseItem) -> Unit,
-    /** Opens the page that names a song from what the microphone hears. */
-    onRecognize: (() -> Unit)? = null,
     /** Opens a playlist or saved album the library search found. */
     onOpenList: (LibraryList) -> Unit = {},
     /**
@@ -136,9 +136,11 @@ fun SearchScreen(
     explore: (@Composable () -> Unit)? = null,
     vm: SearchViewModel = viewModel(),
 ) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
     val query by vm.query.collectAsState()
     val submitted by vm.submitted.collectAsState()
     val filter by vm.filter.collectAsState()
+    val speak = rememberSpeechToText { vm.onQueryChange(it) }
     val suggestions by vm.suggestions.collectAsState()
     val live by vm.live.collectAsState()
     val results by vm.results.collectAsState()
@@ -175,6 +177,7 @@ fun SearchScreen(
     // The sources under the bar, focused from it with the remote: the bar is still in use.
     var sourcesFocused by remember { mutableStateOf(false) }
     val searching = explore == null || focused || sourcesFocused || query.isNotEmpty()
+    val contentPadding = contentPaddingIn
 
     // A pasted link, or an @handle: opened as a shared link would be, not searched for. Search
     // finds big channels; a small podcast is reached by its channel's link.
@@ -205,7 +208,8 @@ fun SearchScreen(
 
     // The Poster layout: a heavy title over the bar, and the bar in clear glass.
     val poster = com.opentune.ui.components.posterLayout()
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
+    Box(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).imePadding()) {
         if (poster && !searching) Text(
             "Search",
             style = MaterialTheme.typography.displaySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black, letterSpacing = (-0.5).sp),
@@ -228,8 +232,8 @@ fun SearchScreen(
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { vm.onQueryChange("") }) { Icon(ImageVector.vectorResource(AppIcons.Close), "Clear") }
-                } else if (onRecognize != null) {
-                    IconButton(onClick = onRecognize) { Icon(ImageVector.vectorResource(AppIcons.GraphicEq), "Name a song playing nearby") }
+                } else {
+                    IconButton(onClick = speak) { Icon(ImageVector.vectorResource(AppIcons.Mic), "Speak your search") }
                 }
             },
             colors = TextFieldDefaults.colors(
@@ -301,6 +305,7 @@ fun SearchScreen(
                     more = moreResults, onLoadMore = vm::loadMore)
             }
         }
+    }
     }
 }
 

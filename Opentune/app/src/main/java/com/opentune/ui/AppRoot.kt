@@ -534,7 +534,7 @@ fun AppRoot(vm: PlayerViewModel) {
             is LinkTarget.AddSource -> addSourceLink = link.url
             is LinkTarget.Connect -> { playerOpen = false; nav.navigate("connect?join=${Uri.encode(link.secret)}") }
             is LinkTarget.TvRemote -> { playerOpen = false; com.opentune.ui.remote.RemoteCodes.pending.value = link.code; nav.navigate("tv-remote") { launchSingleTop = true } }
-            is LinkTarget.Recognize -> { playerOpen = false; nav.navigate("recognize?listen=true") { launchSingleTop = true } }
+            is LinkTarget.Recognize -> playerOpen = false
             is LinkTarget.Player -> playerOpen = true
             is LinkTarget.Search -> {
                 playerOpen = false
@@ -669,7 +669,7 @@ fun AppRoot(vm: PlayerViewModel) {
         if (at < 0) return emptyList()
         // Search (and song recognition) belong to no tab: kept as one of this tab's pages, coming
         // back to the tab would open Search instead. They and anything opened from them end the list.
-        return stack.drop(at + 1).takeWhile { it.destination.route != SEARCH_ROUTE && it.destination.route?.startsWith("recognize") != true }.mapNotNull { e ->
+        return stack.drop(at + 1).takeWhile { it.destination.route != SEARCH_ROUTE }.mapNotNull { e ->
             val template = e.destination.route ?: return@mapNotNull null
             filledRoute(template, { name -> e.arguments?.get(name) }, Uri::encode)
         }
@@ -851,7 +851,6 @@ fun AppRoot(vm: PlayerViewModel) {
                                 actions = actions,
                                 onItemClick = openItem,
                                 onOpenSettings = { pages.open("settings") },
-                                onRecognize = { pages.open("recognize") },
                                 covered = playerCovers,
                                 onOpenSpeedDial = { pages.open("speed-dial") },
                                 onOpenSearch = openSearch,
@@ -899,14 +898,13 @@ fun AppRoot(vm: PlayerViewModel) {
                         }
                         page(SEARCH_ROUTE) {
                             SearchScreen(
-                                contentPadding = content,
+                                contentPaddingIn = content,
                                 currentVideoId = song?.videoId,
                                 isPlaying = isPlaying,
                                 onPlay = { vm.play(it, "Search") },
                                 onPlayNext = vm::playNext,
                                 onAddToQueue = vm::addToQueue,
                                 onBrowse = { item: BrowseItem -> nav.openBrowse(item.browseId, item.type) },
-                                onRecognize = { pages.open("recognize") },
                                 onOpenList = { list ->
                                     list.playlistId?.let { pages.open("playlist/${Uri.encode(it)}") } ?: list.browseId?.let { nav.openBrowse(it) }
                                 },
@@ -999,12 +997,6 @@ fun AppRoot(vm: PlayerViewModel) {
                         page("profile") { com.opentune.ui.library.ListeningProfileScreen(content, onBack = { nav.popBackStack() }) }
                         page("replay") { ReplayScreen(content, actions, onBack = { nav.popBackStack() }, onOpenWrapped = { pages.open("wrapped") }) }
                         page("wrapped") { WrappedScreen(actions, onBack = { nav.popBackStack() }, player = vm.player) }
-                        page("recognize?listen={listen}", listOf(navArgument("listen") { type = NavType.BoolType; defaultValue = false })) { e ->
-                            com.opentune.ui.recognize.RecognizeScreen(
-                                content, onPlay = { vm.play(it, "Found by listening") }, onBack = { nav.popBackStack() },
-                                listenAtOnce = e.arguments?.getBoolean("listen") == true,
-                            )
-                        }
                         page(
                             "import?link={link}",
                             listOf(navArgument("link") { type = NavType.StringType; nullable = true; defaultValue = null }),
@@ -1158,7 +1150,6 @@ fun AppRoot(vm: PlayerViewModel) {
                             onExpand = chromeScroll::expand,
                             searchSelected = route == SEARCH_ROUTE,
                             onSearch = openSearch,
-                            onSearchLongPress = { if (route != "recognize?listen={listen}") nav.navigate("recognize") { launchSingleTop = true } },
                             mini = if (song == null) null else { folded, m ->
                                 MiniPlayerBar(vm, onExpand = { openPlayer(folded) }, modifier = m, inline = folded)
                             },

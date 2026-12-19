@@ -2930,6 +2930,10 @@ private fun RowScope.TitleRow(
         )
     }
     Spacer(Modifier.width(10.dp))
+    if (!compact && !wrapTitle && onTap == null) {
+        AtmosButton()
+        Spacer(Modifier.width(8.dp))
+    }
     if (!compact && !wrapTitle && onTap == null && !song.videoId.startsWith("local:")) {
         DislikeButton(song)
         Spacer(Modifier.width(8.dp))
@@ -3027,6 +3031,49 @@ internal fun TitleFlight(
         ) {
             TitleRow(song, liked, onLike = onLike, onMore = onMore, compact = true)
         }
+    }
+}
+
+/** The Atmos listening mode (see AtmosStage): a round button with the double-D mark, lit while on. */
+@Composable
+private fun AtmosButton() {
+    val haptics = com.opentune.ui.components.rememberHaptics()
+    val on = com.opentune.data.settings.AppSettings.playback.collectAsState().value.atmos
+    Box(
+        Modifier.size(46.dp)
+            .then(
+                if (playerGlassButtons()) Modifier.posterGlass(CircleShape)
+                else Modifier.clip(CircleShape).background(LocalContentColor.current.copy(alpha = PLAYER_BUTTON_TINT))
+            )
+            .clickable(onClickLabel = "Atmos") {
+                haptics.pattern(com.opentune.ui.components.Haptics.Pattern.OFF)
+                com.opentune.data.settings.AppSettings.updatePlayback { it.copy(atmos = !on) }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        DolbyMark(Modifier.size(26.dp, 18.dp), if (on) Color(0xFF64D2FF) else LocalContentColor.current)
+    }
+}
+
+/** Two back-to-back D shapes, the double-D mark, drawn as paths so it scales and tints. */
+@Composable
+internal fun DolbyMark(modifier: Modifier, color: Color) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val h = size.height
+        val w = size.width / 2f
+        val gap = w * 0.06f
+        fun d(x0: Float, flip: Boolean) = androidx.compose.ui.graphics.Path().apply {
+            val dir = if (flip) -1f else 1f
+            val xs = if (flip) x0 + w - gap else x0 + gap
+            moveTo(xs, 0f)
+            lineTo(xs + dir * (w * 0.15f), 0f)
+            // The round side of the D.
+            cubicTo(xs + dir * (w * 1.05f), 0f, xs + dir * (w * 1.05f), h, xs + dir * (w * 0.15f), h)
+            lineTo(xs, h)
+            close()
+        }
+        drawPath(d(0f, false), color)
+        drawPath(d(w, true), color)
     }
 }
 

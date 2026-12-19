@@ -3,6 +3,7 @@ package com.opentune.ui.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -170,12 +171,12 @@ internal fun MoodCard(onPlay: (String) -> Unit, onOpen: () -> Unit) {
     com.opentune.ui.mood.MoodState.load(ctx)
     val mood = com.opentune.ui.mood.MoodState.value
     val tint = com.opentune.ui.mood.moodColor(mood)
-    var gym by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val gym = com.opentune.ui.mood.MoodState.gym
     val apple = com.opentune.ui.theme.appleLook()
     val cardShape = RoundedCornerShape(26.dp)
     Column(
         Modifier.padding(horizontal = 20.dp, vertical = 10.dp).fillMaxWidth().clip(cardShape)
-            .background(androidx.compose.ui.graphics.lerp(Color(0xFF262626), tint, if (apple) .4f else .25f))
+            .background(androidx.compose.ui.graphics.lerp(Color(0xFF262626), tint, if (apple) .4f else .25f).copy(alpha = if (apple) .62f else 1f))
             .then(if (apple) Modifier.appleGlassFace(cardShape) else Modifier).padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -204,11 +205,58 @@ internal fun MoodCard(onPlay: (String) -> Unit, onOpen: () -> Unit) {
                     .clip(RoundedCornerShape(23.dp))
                     .background(androidx.compose.ui.graphics.lerp(if (apple) Color(0x33FFFFFF) else Color(0xFF3A3A3A), Color(0xFFFF6A00), glow))
                     .then(if (apple) Modifier.appleGlassFace(RoundedCornerShape(23.dp)) else Modifier)
-                    .springClick { gym = !gym; if (gym) onPlay(gymQuery(mood)) }.padding(horizontal = 14.dp),
+                    .springClick { com.opentune.ui.mood.MoodState.gym = !gym; if (!gym) onPlay(gymQuery(mood)) }.padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.opentune.R.drawable.gym_dumbbell), null, Modifier.size(26.dp))
                 Text("Gym", Modifier.padding(start = 6.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            }
+        }
+    }
+}
+
+/** Songs per mood/gym query, kept so a mood change shows its songs at once; every mood is fetched in the background at start. */
+private val moodCache = androidx.compose.runtime.mutableStateMapOf<String, List<com.opentune.data.model.Song>>()
+private val moodBusy = HashSet<String>()
+
+private suspend fun loadMood(q: String) {
+    if (moodCache.containsKey(q) || !moodBusy.add(q)) return
+    try { val s = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.opentune.ui.mood.moodSongs(q) }; if (s.isNotEmpty()) moodCache[q] = s } finally { moodBusy.remove(q) }
+}
+
+/** Replaces the mood tiles: songs for the mood on the slider (or Gym), swapped instantly from cache when it changes. */
+@Composable
+internal fun MoodSongsShelf(onPlay: (com.opentune.data.model.Song) -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    com.opentune.ui.mood.MoodState.load(ctx)
+    val mood = com.opentune.ui.mood.MoodState.value
+    val gym = com.opentune.ui.mood.MoodState.gym
+    val q = if (gym) gymQuery(mood) else com.opentune.ui.mood.moodQuery(mood)
+    androidx.compose.runtime.LaunchedEffect(q) {
+        loadMood(q)
+        // Warm every other mood (then gym) so the next change is already there.
+        kotlinx.coroutines.coroutineScope {
+            listOf(.1f, .3f, .5f, .7f, .9f).map { com.opentune.ui.mood.moodQuery(it) }.forEach { launch { loadMood(it) } }
+            listOf(.1f, .3f, .5f, .7f, .9f).map { gymQuery(it) }.forEach { launch { loadMood(it) } }
+        }
+    }
+    // Keep the last songs on screen until the new mood's arrive: no empty flash.
+    var shown by remember { androidx.compose.runtime.mutableStateOf(emptyList<com.opentune.data.model.Song>()) }
+    val fresh = moodCache[q]
+    if (fresh != null && fresh !== shown) shown = fresh
+    if (shown.isEmpty()) return
+    Column {
+        Heading(if (gym) "Set your mood · Gym" else "Set your mood · " + com.opentune.ui.mood.moodLabel(mood))
+        // Crossfade so a mood or Gym change melts into its songs instead of jumping.
+        androidx.compose.animation.Crossfade(shown, animationSpec = androidx.compose.animation.core.tween(220), label = "moodSongs") { list ->
+            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(list.take(20), key = { it.videoId }) { s ->
+                    Column(Modifier.width(120.dp).springClick { onPlay(s) }) {
+                        Artwork(s.thumbnailUrl, Modifier.shadow(8.dp, RoundedCornerShape(14.dp), ambientColor = Color(0x30000000), spotColor = Color(0x30000000)).size(120.dp), RoundedCornerShape(14.dp))
+                        Text(s.title, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(s.artist, color = Color(0xFFB3B3B3), fontSize = 11.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    }
+                }
             }
         }
     }

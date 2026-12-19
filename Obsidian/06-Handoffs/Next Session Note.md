@@ -1,8 +1,7 @@
-# Next session (Honmoon ANDROID, spider scroller)
-State: shipped + pushed (1c9c322). User said "perfect now". Spider 64dp under header pill, hint bubble, splaying silk, list>25 songs.
-1. Optimize without quality loss: SpiderScroller.kt: read pull.value only in draw/offset lambdas (y, widthDp, strandW are computed in composition = recompose per frame); throttle snapTo; measure frame times (adb shell dumpsys gfxinfo com.opentune framestats). TODO(measure).
-2. Check spring-back after release on emulator (never visually verified).
-3. Ask user: message cut off "And after that add in the..."; confirm threshold 25 (was 50); where Settings goes; Library top gap + mini-player overlap.
-Files: ui/library/SpiderScroller.kt (166+ lines, ok to read), LibraryHome.kt only Grep near line 1817.
-Traps: adb=$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe MSYS_NO_PATHCONV=1; JAVA_HOME=/c/Program Files/Eclipse Adoptium/jdk-21.0.13.10002-hotspot; build from Opentune: ./gradlew.bat :app:assembleRelease -PuniversalOnly=true -x checkTdlibLibraries -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease (3 min, one at a time, background). Emulator: Library tab tap (942,2225), Liked Music (150,450); drag spider from (960,300). Never blind-tap. Don't commit tools/rust-blender-mcp (519MB). Rust desktop paused.
-User: caveman, follow exactly, never overcute spider.
+# Next session (Honmoon ANDROID)
+1. WIDGETS FIRST: user says previous session changed widgets. `git diff --stat -- Opentune/app/src/main/res/xml/widget_*_info.xml Opentune/app/src/main/res/drawable-nodpi/widget_preview_* Opentune/app/src/main/java/com/opentune/widget` then restore originals (git checkout those paths only if diffs are not wanted work; check first). Do NOT redesign widgets. Picker previews (Studio controls, Retro TV...) show only mask icon; make them look like the real widgets as before (git show HEAD: for previewImage/previewLayout attrs).
+2. Verify on emulator: spider on library tabs + a long playlist; Google chooser in Settings > YouTube Music sign in.
+3. Build: from Opentune root, JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-21.0.13.10002-hotspot"; ./gradlew.bat :app:assembleRelease -PuniversalOnly=true -x checkTdlibLibraries -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease (~2.3 min). cp app/build/outputs/apk/release/app-release.apk C:/Users/rp094/Downloads/Honmoon.apk; adb (MSYS_NO_PATHCONV=1, $LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe) install -r to emulator-5554.
+4. QR: python qr-share/server8081.py already running (:8081, serves build apk). Show http://192.168.3.217:8081/ (browser pane). If down, restart it.
+Traps: extension fns (BoxScope.*) need imports; don't commit tools/kb, tools/*.png, tools/rust-blender-mcp. Never reread whole HomeScreen/LibraryHome/Player*.kt (Grep first). Drive sync + in-app update still unasked.
+User: caveman ultra, follow EXACTLY, ask START question first.

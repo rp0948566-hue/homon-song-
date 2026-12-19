@@ -36,6 +36,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import com.opentune.ui.components.appleGlassFace
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -1729,7 +1730,7 @@ fun MiniPlayer(
         // No buttons that take a touch: the replica lies over the open player, at its full size and
         // invisible once the card is up, and its play and next buttons, centred on the screen,
         // used to swallow taps meant for the player under them (its "…" and heart among them).
-        Box(modifier.background(replicaFace).clearAndSetSemantics { }) { MiniRow(song, isPlaying, isBuffering, hasNext, progress, accent, track, null, null, landing) }
+        Box(modifier.background(replicaFace).clearAndSetSemantics { }) { MiniRow(song, isPlaying, isBuffering, hasNext, hasPrevious, progress, accent, track, null, null, null, landing) }
         return
     }
     Surface(
@@ -1822,25 +1823,35 @@ fun MiniPlayer(
                 }
             },
     ) {
-        MiniRow(song, isPlaying, isBuffering, hasNext, progress, accent, track, onTogglePlay, onNext, landing)
+        MiniRow(song, isPlaying, isBuffering, hasNext, hasPrevious, progress, accent, track, onTogglePlay, onNext, onPrevious, landing)
     }
 }
 
 /** The mini player's row: cover, title and artist, play in its progress ring, next. */
 @Composable
 private fun MiniRow(
-    song: Song, isPlaying: Boolean, isBuffering: Boolean, hasNext: Boolean, progress: () -> Float,
-    accent: Color, track: Color, onTogglePlay: (() -> Unit)?, onNext: (() -> Unit)?, landing: Modifier,
+    song: Song, isPlaying: Boolean, isBuffering: Boolean, hasNext: Boolean, hasPrevious: Boolean, progress: () -> Float,
+    accent: Color, track: Color, onTogglePlay: (() -> Unit)?, onNext: (() -> Unit)?, onPrevious: (() -> Unit)?, landing: Modifier,
 ) {
     Row(Modifier.fillMaxSize().padding(start = 10.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         AnimatedContent(song, transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(200)) }, label = "mini", modifier = Modifier.weight(1f)) { s ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Artwork(s.thumbnailUrl.artworkAt(ROW_ART_PX), Modifier.size(44.dp).then(landing), AppShapes.small)
-                Column(Modifier.padding(start = 12.dp)) {
+                Column(Modifier.padding(start = 12.dp).weight(1f, fill = false)) {
                     Text(s.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     com.opentune.ui.components.SubtitleLine(s.artist, explicit = s.isExplicit == true, style = MaterialTheme.typography.bodySmall)
                 }
+                if (com.opentune.data.settings.AppSettings.playback.collectAsState().value.atmos) {
+                    // Atmos on: the double-D in a glass chip, so it is seen from here too.
+                    Box(Modifier.padding(start = 6.dp).background(Color.Black.copy(alpha = 0.22f), CircleShape).appleGlassFace(CircleShape).padding(horizontal = 9.dp, vertical = 6.dp)) {
+                        DolbyMark(Modifier.size(18.dp, 12.dp), Color(0xFF64D2FF))
+                    }
+                }
             }
+        }
+        // Back: always there, dimmed on the first song, where there is nothing to go back to.
+        MiniNext(onPrevious, hasPrevious) {
+            Icon(ImageVector.vectorResource(AppIcons.SkipPrevious), "Previous", Modifier.size(24.dp))
         }
         // Play inside the progress ring.
         // In the Material look play is a filled circle in the primary container, inside the ring with
@@ -1848,7 +1859,7 @@ private fun MiniRow(
         // shape morphs. A press gives a small springy squash.
         val expressive = com.opentune.ui.theme.expressiveLook()
         val playPress = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-        Box(Modifier.size(if (expressive) 48.dp else 46.dp).clip(CircleShape).then(if (onTogglePlay != null) Modifier.clickable(interactionSource = playPress, indication = androidx.compose.material3.ripple(), onClick = onTogglePlay) else Modifier), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(if (expressive) 48.dp else 46.dp).clip(CircleShape).then(if (com.opentune.ui.theme.appleLook()) Modifier.background(Color.Black.copy(alpha = 0.22f)).appleGlassFace(CircleShape) else Modifier).then(if (onTogglePlay != null) Modifier.clickable(interactionSource = playPress, indication = androidx.compose.material3.ripple(), onClick = onTogglePlay) else Modifier), contentAlignment = Alignment.Center) {
             ProgressRing(progress, accent, track, stroke = 2.5.dp, modifier = Modifier.matchParentSize().padding(3.dp))
             if (isBuffering) CircularProgressIndicator(Modifier.matchParentSize().padding(3.dp), strokeWidth = 2.5.dp, color = accent)
             if (expressive) {
@@ -1879,7 +1890,16 @@ private fun MiniRow(
 /** The mini player's next button; without [onNext] (the sheet's replica) only its look, taking no touches. */
 @Composable
 private fun MiniNext(onNext: (() -> Unit)?, hasNext: Boolean, icon: @Composable () -> Unit) {
-    if (onNext != null) IconButton(onClick = onNext, enabled = hasNext, content = icon)
+    if (com.opentune.ui.theme.appleLook()) {
+        // Apple look: a small round glass button, pressing in a little with the finger.
+        val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val pressed by src.collectIsPressedAsState()
+        val k by androidx.compose.animation.core.animateFloatAsState(if (pressed) 0.9f else 1f, spring(dampingRatio = 0.6f, stiffness = 500f), label = "miniGlass")
+        Box(Modifier.padding(horizontal = 2.dp).size(40.dp).graphicsLayer { scaleX = k; scaleY = k; alpha = if (hasNext) 1f else 0.55f }
+            .background(Color.Black.copy(alpha = 0.22f), CircleShape).appleGlassFace(CircleShape)
+            .then(if (onNext != null) Modifier.clickable(interactionSource = src, indication = null, enabled = hasNext, onClick = onNext) else Modifier),
+            contentAlignment = Alignment.Center, content = { icon() })
+    } else if (onNext != null) IconButton(onClick = onNext, enabled = hasNext, content = icon)
     else Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.material3.LocalContentColor provides androidx.compose.material3.LocalContentColor.current.copy(alpha = if (hasNext) 1f else 0.38f),

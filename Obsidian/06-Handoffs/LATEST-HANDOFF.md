@@ -1,21 +1,28 @@
-# Handoff 2026-12-18 (spider scroller)
-## Done
-- Speed bug: AppSettings.kt:1428 speed/pitch now always 1f at load (stale sound_speed=2x). Built + installed emulator. Unverified by playing a song.
-- Rust Blender MCP: cloned tools/rust-blender-mcp (EL4CTEO, Apache-2.0), `cargo install --path crates/server` -> ~/.cargo/bin/rust-blender-mcp.exe v0.5.7. Bridge .pyd auto-downloaded (SHA ok). Blender 5.3 launched with `rust-blender-mcp launch --blender "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"`; drive with `rust-blender-mcp call '<json op>'` (Exec, Look, Render). NOT registered as claude MCP.
-- sfw/forma = programming language, NOT 3D tool (verified twice).
-- Blender scripts in tools/spider/: build_fur_spider.py (fur spider, Cycles, hair particles like ref/blender/fur.py), build_strand.py (seamless 512x2048 silk rope tile, 7 fibres, fuzz, branches, glass dew), build_web.py (orb web, not used, flat), build_spider.py (old non-fur).
-- Assets in Opentune/app/src/main/res/drawable-nodpi/: spider_scroller.png (fur spider 1024, 581KB), web_strand.png (816KB).
-- Code: ui/library/SpiderScroller.kt (new, BoxScope composable: drag spider down -> pull 0..1 -> ensureShown + listState.scrollToItem(target+headerRows), spring back, "n / total" pill, strand tiled, width grows with pull). Wired in LibraryHome.kt after Liked ListPageList (shows when storeReady && !searching && shown.size > PAGE_SIZE(50)).
-## State
-- Release build was started in background (log tools/build2.log): result UNKNOWN, not installed, SpiderScroller never compiled/seen on screen.
-## Open (user's latest ask)
-1. Spider v2: much cuter, better fur, more visual appeal (user image: current spider too grumpy/pale violet, thin legs).
-2. Connect everything (re-render spider, strand, wire in app, check on emulator).
-3. Then optimize: max detail, no quality loss, no jank (user: "so it doesn't call any setter"; likely means no lag/recompose per frame). TODO(measure).
-4. Still open from before: Settings placement (gear removed), Library chips/Recents confirm (image 7), Library top gap + mini-player overlap, Apple A-Z pass.
+# Handoff 2026-12-19 (Android build 12)
+## Done (Opentune/)
+- Build 8 verified on emulator: mood shelf + glass icon ok. QR page: qr-share/server8081.py (LAN) + server8081_v6.py (::1, needed for ssh tunnel) + server8080_localhost.py (adb reverse).
+- SearchScreen.kt: removed `readOnly = true` (typing was blocked), added `.imePadding()` so page rises with keyboard. Verified on emulator build 11.
+- RefHome.kt: MoodSetShelf replaced by MoodSongsShelf ("Set your mood · <label|Gym>"): per-query cache `moodCache`, prefetch all 5 moods + 5 gym queries, Crossfade swap, last songs stay until new arrive. Popular Today item removed from HomeScreen.kt. MoodState.gym now shared (MoodScreen.kt).
+- MoodScreen.kt moodSongs: sortedBy re-rolled Math.random() -> crash "Comparison method violates its general contract" (build 10). Fixed with one key per song; loadMood runs on Dispatchers.Default.
+- LyricsRepository.kt find(): if every vetted source fails, shows first raw answered source unchecked (fallback=true, not cached). Not guaranteed for every song.
+- Widgets: 12 PNGs res/drawable-nodpi/widget_preview_*.png (tools/gen_widget_previews.py) + android:previewImage in res/xml/widget_*_info.xml (phone picker showed generic icon).
+## Unverified
+- Build 12 (widget previews + lyrics fallback) was still compiling: check tools/build12.log. Not run on emulator yet. Mood songs row never seen populated (emulator DNS flaky earlier). Nothing tested on real phone.
+## Open
+- Install build 12 on emulator, verify mood row + search; copy APK to C:/Users/rp094/Downloads/Honmoon.apk (currently CRASHING build 10 copy there: replace!); give user link.
+- Link: localhost.run tunnel dies fast (free tier). Downloads copy is reliable route.
+- Haptics/Apple press feel; Search rise-up check on phone; Atmos chip/mini-player check.
 
-## 2026-12-18 22:50 spider scroller shipped
-- Done: SpiderScroller.kt (new), LibraryHome.kt:1817 threshold >25, res/drawable-nodpi/spider_scroller.webp + web_strand.webp (replaced png), tools/spider/build_fur_spider{,_v2,_web}.py. Committed+pushed 1c9c322 to origin/main (rust-blender-mcp clone, logs, shots NOT committed).
-- Decisions: user rejected orb web behind spider (too big) and v2 cute spider ("do not overcute"); keeps v1 spider + strand tile. Spider rest 58dp below header pill (was hidden behind it). Hint bubble added so users know it's a scrollbar.
-- Verified on emulator: drag scroll, pill 13/32, hint bubble. Unverified: release spring, frame times.
-- Open: optimize, ask cut-off message, Settings, Library gap/overlap.
+## 2026-12-19 (Android, Opentune)
+- Lyrics fix: core/.../data/lyrics/LyricsRepository.kt lookup(): last-resort title-only LRCLIB search accepting same title + duration within CLOSE_S (2s) regardless of artist. Cause: re-upload channels ("Timeless Tunes") never match artist -> "No lyrics for this one".
+- Build 13 (tools/build13.log) BUILD SUCCESSFUL 2m49s. APK installed on emulator-5554 (pm: com.opentune). Copied to C:/Users/rp094/Downloads/Honmoon.apk (26.4M, overwrote stale).
+- Launched app, logcat AndroidRuntime:E empty (no crash).
+- UNVERIFIED: lyrics fix on "Toota Jo Kabhi Tara" (Timeless Tunes) in emulator; screenshot at scratchpad s.png never viewed; no unit test added for new step.
+- Design discussed, NOT built: (a) Google sign-in + Drive appDataFolder JSON sync of playlists/favs/history/settings (free, restore on re-login; OAuth Testing mode caps 100 emails); (b) Vercel Hobby static version.json + GitHub Releases APK, in-app update check, DownloadManager + installer (user taps Install once; silent install impossible). Check existing data/account/ + Connect code before building.
+- Still pending from earlier note: haptics/Apple press feel (PlayerParts.kt ~1850-1900), Atmos chip phone check.
+
+## 2026-12-19 late (spider everywhere + Google chooser)
+- Added `AutoSpider` (library/SpiderScroller.kt): counts list rows, hangs spider when > max(14, 3 screens). Wired: Library pager faces (LibraryHome.kt), ListPageList (browse/BrowseScreens.kt, params spider/spiderTotal/spiderEnsure; Liked keeps own spider, spider=false), LibraryScreens.kt + SmartPlaylistScreens.kt LazyColumns. Built OK, unverified on screen.
+- Google login: account/LoginScreen.kt opens system chooser (AccountManager.newChooseAccountIntent, com.google) first, then loads SIGN_IN_URL + &Email=hint. Unverified on device.
+- QR: qr-share/server8081.py running on :8081 serves Opentune/app/build/outputs/apk/release/app-release.apk; page http://192.168.3.217:8081/. Downloads/Honmoon.apk = same build (~19:00).
+- OPEN: user says widgets were changed by me: restore originals (git diff widget_*_info.xml, drawable-nodpi/widget_preview_*), no redesign; picker previews (Studio controls, Retro TV) show only the mask icon, make them show real widget look as before. Then rebuild, cp to Downloads, adb install -r emulator, show QR link.

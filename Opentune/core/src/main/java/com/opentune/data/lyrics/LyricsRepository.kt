@@ -289,10 +289,21 @@ object LyricsRepository {
             Log.d(TAG, "${result.source} word timing for $videoId not trusted; ${other?.source?.label ?: "showing lines"}")
             result = other?.let(::shifted) ?: LyricsQuality.asLines(result)
         }
+        // Nothing passed the checks: show the first source that answered at all rather than none, and don't keep it
+        // (asked again next time). shortcut: may be another cut's timing or text; upgrade = rank rejects by closeness.
+        var fallback = false
+        if (result == null) for ((source, answer) in pending) {
+            if (!answer.isCompleted) continue
+            val raw = answer.await().getOrNull() ?: continue
+            val tidy = LyricsQuality.tidy(clocked(source, raw), durationMs)
+            Log.d(TAG, "${source.label} lyrics for $videoId shown unchecked: nothing else fit")
+            result = tidy; fallback = true
+            break
+        }
         // Only remember answers matched on the song's length (without it any
         // version's lyrics can match, timed for another cut), and only ones
         // asking again couldn't better.
-        val settled = !failed || rank(result) >= target
+        val settled = !fallback && (!failed || rank(result) >= target)
         if (result != null && durationMs > 0 && settled && !fresh) keep(videoId, key, result)
         return Found(result, settled, key = key)
     }
@@ -462,6 +473,16 @@ object LyricsRepository {
         // same artist counts, so a cover's words never sync to this song.
         val byTitle = request("search", "track_name" to cleaned.title)
         take(pick(sameArtist(byTitle, cleaned.artist), durationS, cleaned.title)?.let { toLyrics(it, durationMs) })?.let { return@coroutineScope it }
+
+        // Re-upload channels ("Timeless Tunes", "T-Series Lyrics") never match the artist:
+        // same title and a length within CLOSE_S is the same recording.
+        // shortcut: needs a known duration, so no guess without one; loosen if covers slip in.
+        if (durationS > 0) {
+            val sameLength = JsonArray((byTitle as? JsonArray).orEmpty().filter {
+                (it as? JsonObject)?.num("duration")?.let { d -> abs(d - durationS) <= CLOSE_S } == true
+            })
+            take(pick(sameLength, durationS, cleaned.title)?.let { toLyrics(it, durationMs) })?.let { return@coroutineScope it }
+        }
         plain
     }
 

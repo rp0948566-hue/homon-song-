@@ -70,3 +70,29 @@
 - Liked list pages 50 rows; scroller must raise shownCount before scrollToItem (header = item 0).
 - sound_speed pref could persist 2x; now ignored at load (speed/pitch reset 1f each launch).
 - Spider hidden under header pill if restTop <~56dp (fixed: 58dp). Blender 2048 fur render ~9 min: run in background; guarded exec blocks `globals`. Orb web in same render is huge at 64dp: don't.
+
+## 2026-12-18
+- adb `input motionevent DOWN/MOVE/UP` works for held drags; screencap after MOVE shows mid-drag state.
+- Emulator gfxinfo is software-GPU: jank numbers pessimistic, not valid for perf conclusions.
+- Python in Git Bash: pass C:/ paths, not /c/ paths inside -c code.
+- Root git repo nests Opentune/.git and LiquidGlassKit/.git: plain `git add` makes gitlinks. Rename .git temporarily before add.
+
+- (2026-12-19) Library chips don't highlight (selected=false always; they jump pager pages). Grid/sort menu/playlist rows unverified on emulator (no playlists). Python on Windows can't see msys /tmp: write temp files in cwd. Library header (LibrarySwitch) still `if (false)`; faces 1-4 still swipeable.
+
+- (2026-12-19) Search TextField is readOnly (no system IME): no paste, no cursor move, edits end of text only; pasted links can't be typed. Keyboard must be a Popup or mini-player/bottom bar paint over it. Autocorrect dictionary is a tiny embedded list (TypewriterKeyboard.kt WORDS), same-length 1-letter typos only.
+
+
+- 2026-12-19: Atmos switch-off is instant (DSP bypass when neutral skips ramp-out). 4th player button squeezes title. appleGlassFace is flat (no backdrop), not true refraction.
+- (2026-12-19) User wants SYSTEM default keyboard in Search (not custom). 'undo typing bar' = remove custom bar. Mini-player play/next need dark scrim under appleGlassFace to read as glass. Haptics not yet on MiniNext/play.
+
+- (2026-12-19) Bash with an Opentune-relative path after cd into res dir was blocked by deny rule; always cd to Opentune root first, separate commands. Icon: adaptive foreground PNG scaled 68% of 432px; masks may crop tile corners (unseen).
+
+
+## 2026-12-19
+- Never `sortedBy { Math.random() }` (selector re-rolls, TimSort throws "Comparison method violates its general contract" on 32+ items). Precompute key.
+- Emulator DNS can fail (UnknownHostException): network rows (mood songs) stay empty/hidden there; test on phone or restart emulator.
+- localhost.run free tunnel: ssh -R 80:localhost:8081 needs IPv6 server (server8081_v6.py), dies in minutes. Windows Firewall (Public net, "fast floor B_2G" isolates clients) blocks phone->laptop LAN; USB `adb reverse tcp:8080 tcp:8080` for localhost.
+- Lyrics fallback may show another cut's text/timing.
+- Lyrics title-only fallback (same title, duration within 2s, any artist) can in theory attach a cover's lyrics; needs known duration. Unverified on device. (2026-12-19)
+
+- (2026-12-19) Widget picker previews (previewImage/previewLayout in res/xml/widget_*_info.xml) show only app icon; uncommitted diffs in those xmls. Extension composables (BoxScope.AutoSpider/SpiderScroller) must be imported, not called fully-qualified.

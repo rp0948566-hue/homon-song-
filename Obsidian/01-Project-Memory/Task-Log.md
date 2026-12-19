@@ -1,3 +1,7 @@
 - 2026-12-18: menu sheet, glass slider, Atmos effect removed, Search tiles
 - 2026-12-18 eve: category art, endless seeded Recommended, top pill removed, QR 8081
 - 2026-12-18: Rust desktop port started (honmoon-desktop v1 rejected, v2 yt.rs+ui.rs written, main.rs pending).
+- 2026-12-19 GitHub push of full repo with README+screenshots (a731b0c).
+- 2026-12-19: removed recognize page, custom keyboard; in-bar mic STT; mini-player glass + Atmos chip; build ok
+- 2026-12-19: builds 8-12 Android (see LATEST-HANDOFF).
+- 2026-12-19: lyrics title-only duration fallback; build13 installed on emulator; APK -> Downloads/Honmoon.apk; Drive sync + update-check design agreed (not built).

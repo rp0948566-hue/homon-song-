@@ -126,3 +126,45 @@ App name now Honmoon (mobile modules only); new oni icon (default only); Shazam 
 - Shown when list > 25 songs (LibraryHome.kt:1817, was PAGE_SIZE=50).
 - In progress: optimize (pull.value read in composition = recompose per frame), TODO(measure) frame times; spring-back after release not visually checked.
 - Not started: Settings placement, Library top gap + mini-player overlap, spider on other long lists, user msg cut off "add in the..." (ask).
+
+## Update 2026-12-18 (Android)
+- Spider scroller: optimized (no per-frame recompose), spring-back verified on emulator, uncommitted.
+- Song speed: not reproducible (speed 1.0x measured). In progress.
+- Spotify import via Rust engine: not started.
+- Library Spotify-style layout (chips, Recents row, grid toggle, pinned): not started.
+- 2026-12-19: root repo pushed to GitHub rp0948566-hue/homon-song- (main). Nested .git of Opentune/LiquidGlassKit excluded via temp rename; no binaries pushed.
+
+## 2026-12-19 Library
+- Done+seen on emulator (list mode): Spotify-style Library face (chips, sort row, grid toggle, pin icons) in LibraryHome.kt.
+- Unverified: grid mode, sort menu, playlist rows. Not started: fast Spotify import (Rust), mini-player overlap, Settings spot, threshold 25. Song-too-fast: unconfirmed, emulator only.
+
+## 2026-12-19 keyboard
+- Search typewriter keyboard (TypewriterKeyboard.kt, Popup in SearchScreen.kt): built, Popup rebuild unverified on screen. Not started: Home mood-set shelf replacing Popular Today position, Apple press/haptics pass, emulator-vs-phone look check.
+
+
+## Update 2026-12-19
+- Atmos mode: done, emulator-verified UI; sound unverified on phone.
+- Mini-player back button + Apple glass pass: built, not yet viewed.
+- Search keyboard: in progress; must match Dicto video, fix bottom gap, rise-up animation, in-place mic, remove recognize page.
+- Home mood-set shelf, haptics pass: not started.
+
+## Android 2026-12-19 late
+- Search: system keyboard + in-bar mic STT done (unverified on phone). Recognize page removed. Custom keyboard deleted.
+- Mini-player: apple glass buttons + Atmos chip done. Haptics pass NOT started. Rise-up anim, mood shelf not started.
+
+## 2026-12-19 mood shelf + icon
+- Home "Set your mood" shelf (5 creature tiles) built, unseen. Glass music-note launcher icon set (default alias only), build in progress, unseen.
+- Not started: haptics/Apple press pass, Search rise-up, phone check mini-player + Atmos, QR link for this build.
+
+
+## Update 2026-12-19 (Android)
+- Done: Search typing fixed (readOnly removed + imePadding); mood songs row "Set your mood" w/ cache+crossfade replaces mood tiles + Popular Today; moodSongs sort crash fixed; widget picker previews added (12 PNG + previewImage); lyrics unchecked fallback.
+- In progress: build 12 (tools/build12.log) not yet installed/verified; Downloads/Honmoon.apk is stale crashing build, replace.
+- Not started: haptics/Apple press feel, phone checks (mini-player glass, Atmos chip).
+
+## Update 2026-12-19 (Android)
+- Build 13 on emulator + Downloads/Honmoon.apk: done. Lyrics re-upload fallback: coded, unverified on device.
+- Drive appDataFolder playlist sync + Vercel/GitHub in-app update: designed, not started.
+- Haptics/press feel, Atmos chip phone check: not started.
+
+- 2026-12-19: Spider on all long lists (built, unverified). Google chooser in LoginScreen (built, unverified). Widgets: restore originals + picker previews = IN PROGRESS. QR :8081 up.

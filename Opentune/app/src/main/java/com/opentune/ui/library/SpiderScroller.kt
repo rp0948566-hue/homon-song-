@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,7 +82,10 @@ fun BoxScope.SpiderScroller(
     var label by remember { mutableStateOf(1) }
 
     val travel = (boxH - spiderPx - restTop - with(density) { 90.dp.toPx() }).coerceAtLeast(1f)
-    val target = ((pull.value * (total - 1)).roundToInt()).coerceIn(0, (total - 1).coerceAtLeast(0))
+    // derivedStateOf: recompose only when the song index changes, not on every pull frame.
+    val target by remember(total) { derivedStateOf { ((pull.value * (total - 1)).roundToInt()).coerceIn(0, (total - 1).coerceAtLeast(0)) } }
+    // Read pull.value only inside draw/offset lambdas so each frame redraws, never recomposes.
+    val yOf = { restTop + pull.value * travel }
 
     LaunchedEffect(target, dragging) {
         if (!dragging) return@LaunchedEffect
@@ -97,18 +101,16 @@ fun BoxScope.SpiderScroller(
             .windowInsetsPadding(WindowInsets.statusBars)
             .onSizeChanged { boxH = it.height },
     ) {
-        val y = restTop + pull.value * travel
-        val widthDp = 30.dp + 20.dp * pull.value
-        val strandW = with(density) { widthDp.toPx() }
-
         // The silk: the tile repeated from the top edge down to the spider's back.
         Canvas(Modifier.fillMaxSize()) {
+            val p = pull.value
+            val y = restTop + p * travel
+            val strandW = (30.dp + 20.dp * p).toPx()
             val tileH = strandW * (strand.height.toFloat() / strand.width)
             val cx = size.width - spiderPx / 2 - with(density) { 14.dp.toPx() }
             val bottom = y + spiderPx * 0.34f
             var top = -tileH * 0.5f
             // Splayed silk: the pull spreads loose fibres apart at the top and ties cross-links between them.
-            val p = pull.value
             val n = 9
             val spread = with(density) { 30.dp.toPx() } * p
             val sw = with(density) { 1.dp.toPx() }
@@ -151,7 +153,7 @@ fun BoxScope.SpiderScroller(
         Box(
             Modifier
                 .align(Alignment.TopEnd)
-                .offset { IntOffset(-spiderX.roundToInt(), y.roundToInt()) }
+                .offset { IntOffset(-spiderX.roundToInt(), yOf().roundToInt()) }
                 .size(64.dp)
                 .scale(if (dragging) 1.1f else 1f)
                 .pointerInput(travel) {
@@ -185,7 +187,7 @@ fun BoxScope.SpiderScroller(
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .offset { IntOffset(-(spiderX + spiderPx + 10f).roundToInt(), (y + spiderPx * 0.3f).roundToInt()) }
+                    .offset { IntOffset(-(spiderX + spiderPx + 10f).roundToInt(), (yOf() + spiderPx * 0.3f).roundToInt()) }
                     .clip(RoundedCornerShape(50))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -198,7 +200,7 @@ fun BoxScope.SpiderScroller(
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .offset { IntOffset(-(spiderX + spiderPx + 10f).roundToInt(), (y + spiderPx * 0.3f).roundToInt()) }
+                    .offset { IntOffset(-(spiderX + spiderPx + 10f).roundToInt(), (yOf() + spiderPx * 0.3f).roundToInt()) }
                     .clip(RoundedCornerShape(50))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -206,5 +208,19 @@ fun BoxScope.SpiderScroller(
                 Text("$label / $total", style = MaterialTheme.typography.labelLarge)
             }
         }
+    }
+}
+
+/**
+ * The spider for any list that isn't paged: it counts the list's own rows, and hangs only
+ * once the list is longer than about three screens. [headerRows] are rows before the first song.
+ */
+@Composable
+fun BoxScope.AutoSpider(listState: LazyListState, headerRows: Int = 0) {
+    val count by remember(listState) { derivedStateOf { listState.layoutInfo.totalItemsCount } }
+    val onScreen by remember(listState) { derivedStateOf { listState.layoutInfo.visibleItemsInfo.size } }
+    // shortcut: the threshold reads the rows on screen once; a list of very tall rows hangs the spider later.
+    if (count - headerRows > maxOf(14, onScreen * 3)) {
+        SpiderScroller(listState, total = count - headerRows, headerRows = headerRows, ensureShown = {})
     }
 }

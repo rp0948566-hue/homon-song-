@@ -414,7 +414,7 @@ fun HomeScreen(
             item(key = "ref-mood") { MoodCard(onPlayMood, onOpenVibe) }
             // shown only on request now: 
             if (false) item(key = "ref-mood-picks") { MoodPicks { actions.playSong(it, "Mood") } }
-            item(key = "ref-popular") { PopularToday(if (showPicks) pickShelf?.items.orEmpty() else emptyList(), onItemClick) }
+            item(key = "ref-moodset") { MoodSongsShelf { actions.playSong(it, "Mood") } }
             item(key = "ref-shortcuts") { Shortcuts(onRecognize, onOpenVibe, onOpenSpeedDial) }
             if (ui.homeStreaks && badges.isNotEmpty()) item(key = "streaks") { StreakPills(badges) }
             // One card at a time above the music, so it starts on the first screen: the festival

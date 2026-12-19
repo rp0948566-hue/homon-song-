@@ -124,6 +124,8 @@ data class DspParams(
     val eightDPeriod: Float = 0f,
     /** Seconds for one turn of 3D sound ([Space3D]), which takes over from 8D; 0 is off. */
     val spacePeriod: Float = 0f,
+    /** The Atmos listening mode ([AtmosStage]): wider, taller, with solid mono bass. */
+    val atmos: Boolean = false,
 ) {
     private val eqActive: Boolean
         get() = equalizer.enabled && (
@@ -134,7 +136,7 @@ data class DspParams(
     /** The headphone correction from AutoEq, when one is chosen; independent of [eqActive]. */
     private val headphone get() = equalizer.headphone?.takeIf { it.filters.isNotEmpty() }
 
-    val isNeutral: Boolean get() = !eqActive && headphone == null && bassBoost == 0 && !spatial && !clarity && outputGainDb == 0f && eightDPeriod <= 0f && spacePeriod <= 0f
+    val isNeutral: Boolean get() = !eqActive && headphone == null && bassBoost == 0 && !spatial && !clarity && outputGainDb == 0f && eightDPeriod <= 0f && spacePeriod <= 0f && !atmos
 
     /**
      * Whether anything in the chain can push a sample past full scale. Only
@@ -142,7 +144,7 @@ data class DspParams(
      * mastered.
      */
     val canBoost: Boolean
-        get() = spatial || clarity || bassBoost > 0 || eightDPeriod > 0f || spacePeriod > 0f || headphone?.filters?.any { it.gainDb > 0 } == true || (eqActive && (
+        get() = spatial || atmos || clarity || bassBoost > 0 || eightDPeriod > 0f || spacePeriod > 0f || headphone?.filters?.any { it.gainDb > 0 } == true || (eqActive && (
                 equalizer.preampDb > 0 || equalizer.bassDb > 0 || equalizer.trebleDb > 0 || equalizer.bands.any { it > 0 }
                 ))
 
@@ -186,6 +188,12 @@ data class DspParams(
             if (3_400.0 < nyquistSafe) out += { Biquad.peaking(fs, 3_400.0, 0.90, 2.6) }
             if (10_500.0 < nyquistSafe) out += { Biquad.highShelf(fs, 10_500.0, 3.2) }
         }
+        if (atmos) {
+            // Tone for the mode: a firm low end, presence for voices, air and height on top.
+            out += { Biquad.lowShelf(fs, 90.0, 2.0) }
+            if (7_500.0 < nyquistSafe) out += { Biquad.peaking(fs, 7_500.0, 1.0, 2.0) }
+            if (11_000.0 < nyquistSafe) out += { Biquad.highShelf(fs, 11_000.0, 1.5) }
+        }
         return out
     }
 
@@ -206,6 +214,7 @@ data class DspParams(
                 // Clarity's biggest lift, less what the soft limiter can absorb
                 // without being heard, so it doesn't just make everything quieter.
                 if (clarity) add(CLARITY_HEADROOM_DB)
+                if (atmos) add(ATMOS_HEADROOM_DB)
             }
             val headroom = boosts.maxOrNull()?.coerceAtLeast(0f) ?: 0f
             // AutoEq's preamp already makes room for its own boosts.
@@ -219,6 +228,8 @@ data class DspParams(
         /** √2: neighbouring 2/3-octave bands overlap at about -3 dB. */
         const val BAND_Q = 1.4142
         const val CLARITY_HEADROOM_DB = 1.0f
+        /** Room for the tone lift and the widened sides, so the bass and peaks never reach the limiter hard. */
+        const val ATMOS_HEADROOM_DB = 4.0f
         const val MAX_BASS_BOOST_DB = 12.0
     }
 }
@@ -279,6 +290,7 @@ class DspAudioProcessor : BaseAudioProcessor() {
     private var filters: Array<Array<Biquad>> = emptyArray()
     private var frame = FloatArray(0)
     private var space: Space3D? = null
+    private var atmos: AtmosStage? = null
     // Noise-shaping error carried between samples, one per channel, so reducing
     // the processed float signal to 16-bit scatters its error above hearing
     // instead of truncating. Seeded nonzero for the dither generator.
@@ -301,6 +313,7 @@ class DspAudioProcessor : BaseAudioProcessor() {
         ns = FloatArray(channels)
         bass = if (sampleRate > 0 && channels > 0) BassSwap(sampleRate, channels) else null
         space = if (sampleRate > 0) Space3D(sampleRate) else null
+        atmos = if (sampleRate > 0) AtmosStage(sampleRate) else null
         applied = null
         return inputAudioFormat
     }
@@ -412,7 +425,9 @@ class DspAudioProcessor : BaseAudioProcessor() {
             frame[c] = x.toFloat()
         }
         if (channels == 2) {
-            if (p.spatial) {
+            val dome = atmos
+            if (dome != null && (p.atmos || dome.active)) dome.process(frame, p.atmos)
+            else if (p.spatial) {
                 val mid = (frame[0] + frame[1]) * 0.5f
                 val side = (frame[0] - frame[1]) * 0.5f * SPATIAL_WIDTH
                 frame[0] = mid + side

@@ -1203,7 +1203,7 @@ internal fun SearchOrb(selected: Boolean, modifier: Modifier = Modifier, onLongP
     val recognizeTip = com.opentune.ui.components.rememberTipTarget(
         com.opentune.data.tips.Tip.RECOGNIZE,
         "Press and hold Search to find out what's playing around you.",
-        enabled = onLongPress != null,
+        enabled = false, // recognize page removed
     )
     val ink = dockInk()
     val fg by animateColorAsState(
