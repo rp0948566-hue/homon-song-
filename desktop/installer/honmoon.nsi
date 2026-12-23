@@ -5,6 +5,7 @@ Name "Honmoon"
 OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\Honmoon"
 RequestExecutionLevel user
+SilentInstall silent
 SetCompressor /SOLID lzma
 Icon "..\assets\icon\icon.ico"
 AutoCloseWindow true

@@ -15,8 +15,8 @@ Music player for phone and desktop.
 | 🐧 **Ubuntu** (26.10+) | [**⬇ Honmoon-Ubuntu.deb**](https://github.com/rp0948566-hue/homon-song-/releases/latest/download/Honmoon-Ubuntu.deb) |
 
 ### Install
-- **Windows:** double-click `Honmoon-Windows.exe`; it installs by itself. If SmartScreen appears: *More info → Run anyway* (the app is not code-signed).
-- **Ubuntu:** double-click the `.deb` and press Install, or run `sudo apt install ./Honmoon-Ubuntu.deb`.
+- **Windows:** download, then double-click `Honmoon-Windows.exe`. It installs silently (no setup window, no admin prompt) and opens the app. Because the file is not code-signed, Windows SmartScreen may ask once: *More info → Run anyway*.
+- **Ubuntu:** double-click the `.deb` and press Install (Ubuntu always asks for your password), or run `sudo apt install ./Honmoon-Ubuntu.deb`.
 - Older Ubuntu: build from source (below).
 
 ## Recommendations (same rules on desktop and phone)
