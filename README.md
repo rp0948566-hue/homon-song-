@@ -12,11 +12,12 @@ Music player for phone and desktop.
 | | Click to download |
 |---|---|
 | 🪟 **Windows** (10/11) | [**⬇ Honmoon-Windows.exe**](https://github.com/rp0948566-hue/homon-song-/releases/latest/download/Honmoon-Windows.exe) |
-| 🐧 **Ubuntu** (22.04+) | [**⬇ Honmoon-Ubuntu.deb**](https://github.com/rp0948566-hue/homon-song-/releases/latest/download/Honmoon-Ubuntu.deb) |
+| 🐧 **Ubuntu** (26.10+) | [**⬇ Honmoon-Ubuntu.deb**](https://github.com/rp0948566-hue/homon-song-/releases/latest/download/Honmoon-Ubuntu.deb) |
 
 ### Install
 - **Windows:** double-click `Honmoon-Windows.exe`; it installs by itself. If SmartScreen appears: *More info → Run anyway* (the app is not code-signed).
 - **Ubuntu:** double-click the `.deb` and press Install, or run `sudo apt install ./Honmoon-Ubuntu.deb`.
+- Older Ubuntu: build from source (below).
 
 ## Recommendations (same rules on desktop and phone)
 - A song's radio starts with Spotify's picks for it, then YouTube Music's.
