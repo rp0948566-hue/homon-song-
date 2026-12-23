@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Honmoon: gold oni mask, kept in the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+<path android:pathData="M54,23A31,31 0 1 1 53.9,23Z" android:strokeColor="#FFFFC247" android:strokeWidth="1.4"/>
+<path android:pathData="M54,26A28,28 0 1 1 53.9,26Z" android:strokeColor="#FFFF9A1F" android:strokeWidth="0.6"/>
+<path android:pathData="M86.0,54.0m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M83.6,66.2m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M76.6,76.6m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M66.2,83.6m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M54.0,86.0m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M41.8,83.6m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M31.4,76.6m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M24.4,66.2m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M22.0,54.0m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M24.4,41.8m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M31.4,31.4m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M41.8,24.4m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M54.0,22.0m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M66.2,24.4m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M76.6,31.4m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M83.6,41.8m-1.6,0a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0" android:fillColor="#FFFFC247"/>
+<path android:pathData="M33,40C28,30 29,22 35,16C35,24 39,30 43,34Z" android:fillColor="#FFFFC247" android:strokeColor="#FF14020A" android:strokeWidth="0.6"/>
+<path android:pathData="M75,40C80,30 79,22 73,16C73,24 69,30 65,34Z" android:fillColor="#FFFFC247" android:strokeColor="#FF14020A" android:strokeWidth="0.6"/>
+<path android:pathData="M54,31C43,31 35,38 35,48C35,58 40,67 54,76C68,67 73,58 73,48C73,38 65,31 54,31Z" android:fillColor="#FFFFC247" android:strokeColor="#FF14020A" android:strokeWidth="1"/>
+<path android:pathData="M37,43C44,38 49,41 54,45C59,41 64,38 71,43C64,45 59,47 54,50C49,47 44,45 37,43Z" android:fillColor="#FF14020A"/>
+<path android:pathData="M41,46C45,44 49,46 50,49C46,50 43,49 41,46Z" android:fillColor="#FFE5173A"/>
+<path android:pathData="M67,46C63,44 59,46 58,49C62,50 65,49 67,46Z" android:fillColor="#FFE5173A"/>
+<path android:pathData="M54,33l3,4l-3,4l-3,-4Z" android:fillColor="#FFE5173A" android:strokeColor="#FF14020A" android:strokeWidth="0.5"/>
+<path android:pathData="M54,52L52,60L54,64L56,60Z" android:fillColor="#FFFF9A1F" android:strokeColor="#FF14020A" android:strokeWidth="0.5"/>
+<path android:pathData="M42,62C48,66 60,66 66,62C64,68 60,72 54,73C48,72 44,68 42,62Z" android:fillColor="#FF14020A"/>
+<path android:pathData="M45,63l2,6l2,-5Z M59,64l2,5l2,-6Z M51,65l1.5,5l1.5,-5Z" android:fillColor="#FFFFC247"/>
+<path android:pathData="M38,52C41,56 44,59 48,60 M70,52C67,56 64,59 60,60" android:strokeColor="#FFFF9A1F" android:strokeWidth="0.9"/>
+</vector>

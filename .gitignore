@@ -13,3 +13,8 @@ local.properties
 *.log
 *.apk
 !releases/*.apk
+target/
+build/
+.gradle/
+*.apk
+*.deb

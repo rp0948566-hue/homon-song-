@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A cassette shell with label and two reels, shown in the picker and until the widget draws its own labelled one. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><corners android:radius="14dp" /><solid android:color="#FF1F1F22" /></shape></item>
+    <item android:left="14dp" android:top="12dp" android:right="14dp" android:bottom="44dp"><shape><corners android:radius="8dp" /><solid android:color="#FFB23A2E" /></shape></item>
+    <item android:left="24dp" android:top="20dp" android:right="24dp" android:bottom="52dp"><shape><corners android:radius="6dp" /><solid android:color="#FFF1E3C8" /></shape></item>
+    <item android:left="40dp" android:top="26dp" android:width="22dp" android:height="22dp" android:gravity="start|top"><shape android:shape="oval"><solid android:color="#FF2B2B2F" /></shape></item>
+    <item android:right="40dp" android:top="26dp" android:width="22dp" android:height="22dp" android:gravity="end|top"><shape android:shape="oval"><solid android:color="#FF2B2B2F" /></shape></item>
+</layer-list>

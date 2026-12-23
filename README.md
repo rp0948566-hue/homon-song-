@@ -1,72 +1,35 @@
-# Honmoon Song
+# Honmoon
 
-Music player project: Android app (Honmoon / NepTune, Kotlin + Jetpack Compose), a Rust desktop port, and supporting tools.
+Music player for phone and desktop.
 
-## Screenshots
-
-| Home + Mood | Library | Player |
+| Section | Folder | What |
 |---|---|---|
-| ![Home with mood slider](docs/images/shot2s.png) | ![Library](docs/images/shot5s.png) | ![Player](docs/images/shot4s.png) |
+| **App** | [`app/`](app) | Android music app (Kotlin, Jetpack Compose) |
+| **Desktop** | [`desktop/`](desktop) | Desktop player (Rust) for Windows, Ubuntu, macOS |
 
-![Screen](docs/images/shot3s.png)
+## Download
 
-## What's inside
-
-| Folder | What |
+| | Click to download |
 |---|---|
-| `Opentune/` | Android app (Kotlin, Compose), web, iOS, services |
-| `honmoon-desktop/` | Rust + egui desktop port (Windows / Ubuntu) |
-| `LiquidGlassKit/` | Apple-style glass UI kit (Swift) |
-| `qr-share/` | Tiny Python LAN server to share APK via QR |
-| `Obsidian/` | Project notes, handoffs, decisions |
-| `docs/images/` | README screenshots and 3D previews |
-| `ref/` | Blender scripts, renders, design references |
-| `tools/` | Spider/strand Blender scripts, rust-blender-mcp, test shots |
-| `releases/` | Latest APK and 3D asset zip |
+| 🪟 **Windows** (10/11) | [**⬇ Honmoon-Windows.exe**](https://github.com/rp0948566-hue/homon-song-/releases/latest/download/Honmoon-Windows.exe) |
+| 🐧 **Ubuntu** (22.04+) | [**⬇ Honmoon-Ubuntu.deb**](https://github.com/rp0948566-hue/homon-song-/releases/latest/download/Honmoon-Ubuntu.deb) |
 
-## 3D assets (Blender)
+### Install
+- **Windows:** double-click `Honmoon-Windows.exe`; it installs by itself. If SmartScreen appears: *More info → Run anyway* (the app is not code-signed).
+- **Ubuntu:** double-click the `.deb` and press Install, or run `sudo apt install ./Honmoon-Ubuntu.deb`.
 
-Everything 3D was modelled and rendered in Blender 5.3 (Cycles, hair-particle fur). Sources, renders and ready-to-ship sprites are all in this repo.
+## Recommendations (same rules on desktop and phone)
+- A song's radio starts with Spotify's picks for it, then YouTube Music's.
+- Bhojpuri, Haryanvi and old songs are not recommended. Searching still finds them, and a song you start this way gets radio of its own kind (desktop).
+- They come back on their own once you play 15 such songs through within 30 days.
+- Nothing played in the last 3 hours repeats, and one artist doesn't play twice in a row.
+- When filtering leaves too few songs, the desktop radio digs further from its last pick.
 
-| Asset | Preview | Where |
-|---|---|---|
-| Mood creature, 12 frames red (angry) to green (calm) | ![Mood creature frames](docs/images/mood-creature-frames.png) | sprites `Opentune/app/src/main/res/drawable-nodpi/mood_creature_*.webp`; Blender `ref/blender/fur.py`, `ref/blender/render_all.sh`; full 4096px renders `ref/blender/frames/`; morph video `ref/blender/mood_morph.mp4` |
-| Fur spider (scroll handle) | ![Fur spider](docs/images/spider-fur.png) | `tools/spider/build_fur_spider.py`, sprite `spider_scroller.webp` |
-| Spider on web (variant) | ![Spider web](docs/images/spider-web.png) | `tools/spider/build_fur_spider_web.py`, `build_web.py` |
-| Silk thread tile | ![Silk strand](docs/images/silk-strand.png) | `tools/spider/build_strand.py`, sprite `web_strand.webp` |
+## Build from source
+- Desktop: `cd desktop && cargo build --release`
+- Android app: `cd app && ./gradlew :app:assembleRelease -PuniversalOnly=true -x checkTdlibLibraries`
 
-**How they behave**
-- *Mood creature:* a mood value 0..1 picks a position over the 12 frames; the two nearest are cross-faded, driven by a soft spring (damping 0.7), with idle breathing and sway. Microphone level adds +0.3 and a bounce while listening.
-- *Spider scroller:* hangs from a silk thread top-right; dragging it down maps 0..1 to the item index of a long list, loose fibres and rungs splay as you pull, an "n / total" pill shows the position, and it springs back on release.
+Releases are built by [GitHub Actions](.github/workflows/release.yml): push a tag like `v1.0.0`.
 
-Render a frame: `blender -b -P ref/blender/fur.py -- <mood 0..1> <out.png> <resolution>`.
-A standalone bundle of the assets with a plain-language guide is in `releases/Honmoon-3D-Assets.zip`.
-
-## Downloads
-
-- `releases/Honmoon-latest.apk`: latest release build of the Android app.
-- `releases/Honmoon-3D-Assets.zip`: 3D asset bundle (sprites, Blender scripts, previews, README).
-
-## Backup contents
-
-This repo is a full backup: app source, Rust desktop port, Blender scripts and all renders (`ref/`), design references, tools, QR server, Obsidian vault with handoffs (`Obsidian/`, including `.obsidian`), and Claude memory notes (`docs/claude-memory/`). Only regenerable build outputs (`build/`, `target/`, `.gradle/`) and secrets (`local.properties`, keystores, `.env`) are left out. Sub-folders that were separate git repos (`Opentune`, `LiquidGlassKit`, `tools/rust-blender-mcp`, `ref/forma`, `ref/sculta`) are stored as plain files; their original remotes are listed in `docs/SUBREPOS.md`.
-
-## Build
-
-**Android**
-```
-cd Opentune
-./gradlew assembleRelease
-```
-
-**Desktop (Rust)**
-```
-cd honmoon-desktop
-cargo run --release
-```
-
-On Windows you can also run `run-honmoon-desktop.bat`.
-
-## License
-
-See `Opentune/LICENSE` (GPL-3.0).
+## Notes
+`desktop/` is based on the open-source Aeri / ytm-rs player, `app/` on OpenTune; their licenses are in each folder.
