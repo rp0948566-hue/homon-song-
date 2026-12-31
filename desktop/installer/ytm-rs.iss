@@ -60,6 +60,7 @@ WindowsVersionNotSupported=This is the Aeri installer for Windows on ARM PCs, an
 
 [Files]
 Source: "{#BinDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#BinDir}\WebView2Loader.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 ; Settings › App icon's icons, where every user can read them, for the shortcuts below.

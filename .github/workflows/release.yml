@@ -46,6 +46,14 @@ jobs:
         with: { workspaces: desktop }
       - working-directory: desktop
         run: cargo build --release
+      - name: Ensure WebView2Loader.dll is next to binary
+        working-directory: desktop
+        run: |
+          if (-not (Test-Path "target\release\WebView2Loader.dll")) {
+            $dll = Get-ChildItem "target\release\build\webview2-com-sys-*" -Recurse -Filter "WebView2Loader.dll" | Where-Object { $_.FullName -match "\\x64\\" } | Select-Object -First 1
+            if (-not $dll) { Write-Error "WebView2Loader.dll not found"; exit 1 }
+            Copy-Item $dll.FullName "target\release\WebView2Loader.dll" -Force
+          }
       - name: Installer (Inno Setup)
         working-directory: desktop
         run: |
